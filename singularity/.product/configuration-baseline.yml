@@ -1,10 +1,10 @@
 format: singularity-flow-configuration-baseline/v2
 product:
   version: 0.9.0
-  revision: 53c3575984e8a719acb09212fa613101e09263313267d5bc4fd88c0efb260555
+  revision: c8da0d9b30b5fcbd27f382d76906703c92f088a0
 build:
-  commit: 53c3575984e8a719acb09212fa613101e09263313267d5bc4fd88c0efb260555
-  builtAt: 1980-01-01T00:00:00.000Z
+  commit: c8da0d9b30b5fcbd27f382d76906703c92f088a0
+  builtAt: 2026-11-29T05:35:22.000Z
   version: 0.9.0
 workflow:
   version: 4
