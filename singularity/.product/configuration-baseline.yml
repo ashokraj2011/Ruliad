@@ -1,10 +1,10 @@
 format: singularity-flow-configuration-baseline/v2
 product:
   version: 0.9.0
-  revision: c8da0d9b30b5fcbd27f382d76906703c92f088a0
+  revision: c78e2b99bf235b166e74a3f445bf13b585148e8d
 build:
-  commit: c8da0d9b30b5fcbd27f382d76906703c92f088a0
-  builtAt: 2026-11-29T05:35:22.000Z
+  commit: c78e2b99bf235b166e74a3f445bf13b585148e8d
+  builtAt: 2026-12-05T13:57:05.000Z
   version: 0.9.0
 workflow:
   version: 4
@@ -3904,7 +3904,7 @@ assets:
   singularity/templates/common/document.md:
     sha256: a7c17638c2ee09c362ec40b2999d4d5ae61432f297126c01f0caeb5e37d8f31a
   singularity/templates/common/implementation.md:
-    sha256: 12d8c2341664993c704ab15a282884171afc0694f7b2f2ffb772ca27dcd26e5a
+    sha256: 1cc0c6965520e3062c435ee126ee0779bcef23637ffc092f4508755162eca27f
   singularity/templates/common/intake.md:
     sha256: e16cd8b47f472973823a1a53294c77ac6551285c4df75e916c739611c3bc1d23
   singularity/templates/common/plan.md:
@@ -3916,7 +3916,7 @@ assets:
   singularity/templates/common/requirements.md:
     sha256: 67202473258c364c7b5cba9cb5a6b9f1ce4a6815d295aa47d3aa668f769fefb6
   singularity/templates/common/verification.md:
-    sha256: 4f559684330b34b509cd27e959615ef48fdbda1bf0c44e05456bf70cb7754532
+    sha256: 5dae49a9ea651df414c8b251ebb95554ea8b1c01b40d9f03575b36edce7f2f74
   singularity/templates/demo-check-repair-close/check.md:
     sha256: 31590fe1e0292a0b19c4d077f5a89c51d7df8147c53bf6f4926dd99d5c3a597a
   singularity/templates/demo-check-repair-close/close.md:
@@ -4100,7 +4100,7 @@ assets:
   singularity/templates/spec-code-test-loop/testing.md:
     sha256: 30010a1180ec6d7212c745a53a0fe49fad624d4212d476071088c74dfddea916
   singularity/templates/spec-driven/convergence.md:
-    sha256: 922df3ebcd5e081ca202606f29f640f1b0439d9b9c17a94a2ff2478aad2a4d5a
+    sha256: 5f9044e39e6364fd7028c64b311d14df2ac537bc1cf68f5665127c84212d554c
   singularity/templates/spec-driven/plan.md:
     sha256: 8ac870c047c0155d5ca4ca7391a11acb7310b52aae746d66f40e1d77ecdb14ec
   singularity/templates/spec-driven/release.md:

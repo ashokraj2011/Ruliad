@@ -22,3 +22,9 @@ Every finding carries a human disposition: `rework`, `accepted-deviation`, `dism
 ## Unresolved blockers
 
 Advancement to verification fails while any remain `[SPK:REQ-183]`.
+
+## Learnings to carry forward
+
+<!-- sflow:guidance Optional (at most 3 concise bullets). Record reusable spec-to-code or testing lessons in the form: `When <situation>, do <action>, because <what happened>. Check: <how SFlow or a test can verify it>.` Avoid Story IDs or requirement numbers; write `None.` if there are no new learnings. -->
+
+None.

@@ -19,3 +19,9 @@ TODO: List what changed, why, and the decisions made.
 <!-- sflow:guidance The tests added or changed, tagged `@ac:{{work.id}}:AC-001` in test files, and what an operator must know (flags, limits, rollout). -->
 
 TODO: Name the tests added or changed, and any operational notes.
+
+## Learnings to carry forward
+
+<!-- sflow:guidance Optional (at most 3 concise bullets). Record reusable lessons for future Stories touching these files in the form: `When <situation>, do <action>, because <what happened>. Check: <how SFlow or a test can verify it>.` Avoid Story IDs or requirement numbers; write `None.` if there are no new learnings. -->
+
+None.

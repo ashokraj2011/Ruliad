@@ -17,3 +17,9 @@ TODO: Map each qualified acceptance/specification clause to exact executable-tes
 ## Negative, regression, security, and non-functional checks
 
 TODO: Record applicable evidence, defects, and residual risk.
+
+## Learnings to carry forward
+
+<!-- sflow:guidance Optional (at most 3 concise bullets). Record reusable verification, environment, or test-design lessons in the form: `When <situation>, do <action>, because <what happened>. Check: <how SFlow or a test can verify it>.` Avoid Story IDs or requirement numbers; write `None.` if there are no new learnings. -->
+
+None.
