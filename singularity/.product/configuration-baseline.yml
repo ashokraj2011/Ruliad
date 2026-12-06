@@ -1,10 +1,10 @@
 format: singularity-flow-configuration-baseline/v2
 product:
   version: 0.9.0
-  revision: c78e2b99bf235b166e74a3f445bf13b585148e8d
+  revision: 501b8f07ae08e01c97e0841ac5a784d8c51832a4
 build:
-  commit: c78e2b99bf235b166e74a3f445bf13b585148e8d
-  builtAt: 2026-12-05T13:57:05.000Z
+  commit: 501b8f07ae08e01c97e0841ac5a784d8c51832a4
+  builtAt: 2026-12-06T19:25:17.000Z
   version: 0.9.0
 workflow:
   version: 4
@@ -3940,7 +3940,7 @@ assets:
   singularity/templates/feature/design.md:
     sha256: 8b7455f464a7025efa92942c272a04e3c0a3ab2a4d3eb438703cc14e230bc856
   singularity/templates/feature/implementation-spec.md:
-    sha256: 272a9a9b7a5da042e467b068ae581e4224a5c868a3cdebe37bb96e9e2449394c
+    sha256: 92caa171235c8f8b569372af51ce76c82f642d68e4cd46aa171447d7f4430ec9
   singularity/templates/feature/intake.md:
     sha256: eb53814f46f12ea3d93d1629164bd7ff22a3a54feceff7f7dd55670caeb5dbab
   singularity/templates/feature/requirements.md:

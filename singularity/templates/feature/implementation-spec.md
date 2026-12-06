@@ -14,7 +14,7 @@
 
 ## APIs, schemas, and contracts
 
-The implementation MUST preserve or introduce the following exact contract: TODO. [{{work.id}}:IFC-001]
+The implementation MUST keep or introduce the following exact contract: TODO. [{{work.id}}:IFC-001]
 
 ## File-level implementation plan
 
