@@ -569,6 +569,8 @@ workTypes:
         because:
           generation.producer: The quick fix's change is made by SFlow from the approved scope and plan; no agent drafts it.
           approval.mode: Nobody approves the change on its own; Verification after it checks it, and the low-risk rule or a person approves that.
+        artifact:
+          minimumBytes: 200
       verification:
         inputs:
           - intake
@@ -605,6 +607,8 @@ workTypes:
           generation.producer: SFlow runs the quick fix's checks itself and records what they found.
           approval.mode: The low-risk rule approves a small change whose checks pass; anything else goes to a person.
           repositoryTests: It runs the checks named in its quality commands, which a repository replaces or extends with its own test command.
+        artifact:
+          minimumBytes: 200
 
   # A sample user-defined agent, as `call add` makes one: the folder in
   # singularity/user-defined/careful-change/ runs as this one step (start <WORK-ID> --agent

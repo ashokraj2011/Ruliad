@@ -1,10 +1,10 @@
 format: singularity-flow-configuration-baseline/v2
 product:
   version: 0.9.0
-  revision: 9aad1469c3c5498ec12a52b5263d79abc6181543
+  revision: 587a4e3f72ab46f99d3e27cf30cd614dffc71e3d
 build:
-  commit: 9aad1469c3c5498ec12a52b5263d79abc6181543
-  builtAt: 2026-12-08T12:26:23.000Z
+  commit: 587a4e3f72ab46f99d3e27cf30cd614dffc71e3d
+  builtAt: 2026-12-08T21:12:51.000Z
   version: 0.9.0
 workflow:
   version: 4
@@ -721,6 +721,8 @@ workflow:
         implementation:
           inputs:
             - intake
+          artifact:
+            minimumBytes: 200
           generation:
             requirement: required
             producer: deterministic
@@ -738,6 +740,8 @@ workflow:
           inputs:
             - intake
             - implementation
+          artifact:
+            minimumBytes: 200
           generation:
             requirement: required
             producer: deterministic
@@ -1066,7 +1070,7 @@ assets:
   singularity/agent-mappings.yml:
     sha256: 1b39a4f4caa3242749889a291e2259a361c815712bd762abde3db3cbe9f8a688
   singularity/agents/architect.agent.md:
-    sha256: 311e13c59f56fce27b0cf298e0216e665d5bdc988c145bf48ad66bfe7c408f35
+    sha256: fafcbe5654bcde9034a9688ce46700d265574dd89f8effd9cbc9b37c5bd1aded
   singularity/agents/careful-change.agent.md:
     sha256: 2c10baa768720e6eeed2d2ed34b00fed58d94959561a4b468b51221c113fd94c
   singularity/agents/developer.agent.md:
@@ -1074,7 +1078,7 @@ assets:
   singularity/agents/product-designer.agent.md:
     sha256: 4a8916851292363f5867f354e7b4ebfd6212b89771383f794703973a6ce0afd8
   singularity/agents/product-owner.agent.md:
-    sha256: 929513513f173bf27935afeb9a6cd88e9915c0f1226eb38a07e355712ca83788
+    sha256: f533b8bfee649cfb843e6e479a9cfc82d17306ab0440ecf047eeb8c0ba700749
   singularity/agents/qa.agent.md:
     sha256: 478e10b93632939f5d21b9a66aa18fb02c0231625be66f785ba5d62a2a8bb2f5
   singularity/impact.yml:
@@ -1214,7 +1218,7 @@ assets:
   singularity/templates/quick-fix/implement.md:
     sha256: a252cd732cfb91a944f9c38b01c02710191291fccca5a190d9008ecff4f4459a
   singularity/templates/quick-fix/intake.md:
-    sha256: 5fc0dfa8dbd78cb24656d72962d5e67bd13d6d407b550d7dba28b5bd85cf8493
+    sha256: ea0d512d3e201d22d845595c5e2dea4f53feb4251f36a5739c82c69e9f359306
   singularity/templates/quick-fix/verify.md:
     sha256: f54cccabc38f645bcd987cb3096070f7ea18732c689bb8c1ee90d4222b966632
   singularity/templates/spec-driven/convergence.md:

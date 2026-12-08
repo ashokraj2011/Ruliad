@@ -24,6 +24,10 @@ TODO: Describe the defect or small change and the intended fix in one or two sen
 
 <!-- sflow:guidance Fulfillment: new, modified, existing (behaviour already at the listed paths), removed, test-only (tests are the whole delivery; Expected paths is -), document, configuration, or evidence (retained files under this Story's evidence/ directory). Do not put screenshots in Planned tests or product-source rows. An evidence AC needs a primary visual/inspection Verification contract; file presence is not a visual pass. Observable result states what is observed. Multi-code-step plans add Steps to allocate each row. -->
 
+## Executable rules and public interface
+
+<!-- sflow:guidance Optional. Leave this section empty unless an outcome above is a rule a check can compute; empty, the fix has no independent check, and SFlow says so. To add one, start an entry with the criterion's ID in backticks (brackets would define it twice), then state its rule as a Specification does: indented For any: and Rule: lines, or a table of examples with quoted text cells. Then name the public function in a fenced block tagged sflow-holdout, in JSON, for example {"target":"node-test","source":"src/fee.mjs","function":"shippingFee"}; pytest and junit5 take the same fields as in a Plan. SFlow runs these rules against the fix before Ready for review, outside the working tree. -->
+
 ## Out of scope
 
 TODO: State what this fix deliberately leaves unchanged.

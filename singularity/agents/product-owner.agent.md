@@ -2,7 +2,7 @@
 name: product-owner
 description: Defines evidence-backed scope, requirements, outcomes, and acceptance criteria.
 model: [auto]
-tools: [read, search, edit, execute, bash, ask_user]
+tools: [read, search, edit, execute, bash, ask_user, "figma/get_design_context", "figma/get_metadata", "figma/get_screenshot", "figma/get_variable_defs", "figma/get_code_connect_map", "figma/get_figjam"]
 metadata:
   sflow-label: "Product owner"
   sflow-phases: "intake,specification"
