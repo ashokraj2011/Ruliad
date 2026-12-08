@@ -1245,21 +1245,6 @@ ownership:
       quick-fix: framework
       careful-change: framework
       test-run: framework
-      feature: framework
-      chore: framework
-      figma-mobile: framework
-      classic-delivery: framework
-      spec-code-test-loop: framework
-      document-test-repair: framework
-      demo-web-e2e-testing: framework
-      demo-check-repair-close: framework
-      demo-instruction-test-loop: framework
-      poc-lite: framework
-      benchmarking-a: framework
-      benchmarking-b: framework
-      poc-workflow: framework
-      reference-driven-build: framework
-      findings-remediation: framework
     phases:
       specification: framework
       planning: framework
@@ -1270,57 +1255,12 @@ ownership:
       intake: framework
       careful-change: framework
       test-run: framework
-      requirements: framework
-      design: framework
-      implementation-spec: framework
-      reproduction: framework
-      fix-design: framework
-      fix-spec: framework
-      design-intake: framework
-      design-inventory: framework
-      component-mapping: framework
-      mobile-spec: framework
-      testing: framework
-      visual-verification: framework
-      conformance: framework
-      document-intake: framework
-      scenario-check: framework
-      scenario-repair: framework
-      scenario-retest: framework
-      demo-web-intake: framework
-      demo-web-check: framework
-      demo-web-repair: framework
-      demo-web-retest: framework
-      demo-intake: framework
-      demo-check: framework
-      demo-repair: framework
-      demo-close: framework
-      demo-instruction-intake: framework
-      demo-instruction-test: framework
-      demo-instruction-repair: framework
-      demo-instruction-close: framework
-      poc-intake: framework
-      poc-impact-analysis: framework
-      poc-ui-exploration: framework
-      poc-test-generation: framework
-      poc-validation: framework
-      poc-publication-review: framework
-      poc-lite-plan: framework
-      poc-lite-act: framework
-      poc-lite-verify: framework
-      poc-lite-finalize: framework
-      implement: framework
-      verify: framework
-      findings-intake: framework
-      remediation-plan: framework
     artifactSets:
       spec-driven-specification: framework
       spec-driven-planning: framework
       spec-driven-verification: framework
     mcpServers:
       playwright: framework
-      figma: framework
-      demo-playwright: framework
   assets:
     singularity/agent-mappings.yml: framework
     singularity/agents/architect.agent.md: framework
