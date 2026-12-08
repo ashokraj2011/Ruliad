@@ -1,10 +1,10 @@
 format: singularity-flow-configuration-baseline/v2
 product:
   version: 0.9.0
-  revision: 3f43a565a7e4f99db4abfeb58e9bb30ba344adde
+  revision: 9aad1469c3c5498ec12a52b5263d79abc6181543
 build:
-  commit: 3f43a565a7e4f99db4abfeb58e9bb30ba344adde
-  builtAt: 2026-12-08T10:27:27.000Z
+  commit: 9aad1469c3c5498ec12a52b5263d79abc6181543
+  builtAt: 2026-12-08T12:26:23.000Z
   version: 0.9.0
 workflow:
   version: 4
@@ -1066,7 +1066,7 @@ assets:
   singularity/agent-mappings.yml:
     sha256: 1b39a4f4caa3242749889a291e2259a361c815712bd762abde3db3cbe9f8a688
   singularity/agents/architect.agent.md:
-    sha256: bfa6aefe9100e1743abdcc26d3062cc9b8a6a12502cccdf1c6bb4489769c1162
+    sha256: 311e13c59f56fce27b0cf298e0216e665d5bdc988c145bf48ad66bfe7c408f35
   singularity/agents/careful-change.agent.md:
     sha256: 2c10baa768720e6eeed2d2ed34b00fed58d94959561a4b468b51221c113fd94c
   singularity/agents/developer.agent.md:
@@ -1079,12 +1079,6 @@ assets:
     sha256: 478e10b93632939f5d21b9a66aa18fb02c0231625be66f785ba5d62a2a8bb2f5
   singularity/impact.yml:
     sha256: eb666db2e94ec9b1935504d736ce2a9eb9c519c837e9564800938faa024171db
-  singularity/instruction-library/demo-fresh-test-evidence/INSTRUCTIONS.md:
-    sha256: 955f8eb96b82b2498d312e8efc0d464095d0d3760cebb99ff17e12a871e91948
-  singularity/instruction-library/demo-reviewed-routing/INSTRUCTIONS.md:
-    sha256: 28bf939ed7d27cb2bec663ad3cff3b6eb67692a9862d0244d6d0ba611966e99f
-  singularity/instruction-library/demo-source-interpretation/INSTRUCTIONS.md:
-    sha256: cd9e207c963372ba5a94d0cdbcb8021d85daaa84d28c3b7fa47980d0c5e9d7a7
   singularity/modelTiers.yml:
     sha256: da16ef4023221a14aba0b5a87fd80b395d3ea7d48b0ecf65481c291180aec23a
   singularity/prompts/copilot-planning.md:
@@ -1148,7 +1142,7 @@ assets:
   singularity/templates/initiatives/epic/requirements.md:
     sha256: 3f4dd8ee6b3775753fce7d75101a7b90d9878950ef3898ec01d1489cf398faa8
   singularity/templates/initiatives/epic/story-plan.yml:
-    sha256: 9ff2b979d06de8302c36ef0e1898c1c74df6f0dd92df64c1b68accdf360b555f
+    sha256: d453fd6df36573d1f86b0a7fd27c492fe827bb8985b6449b6362c155aa7a51ef
   singularity/templates/initiatives/epic/story-spec-index.yml:
     sha256: 3aeff575724e8b53fd1bf7cb0a01a41280c99ee714920b637c317aaf5cf88526
   singularity/templates/initiatives/epic/story-spec.md:
@@ -1270,9 +1264,6 @@ ownership:
     singularity/agents/product-owner.agent.md: framework
     singularity/agents/qa.agent.md: framework
     singularity/impact.yml: framework
-    singularity/instruction-library/demo-fresh-test-evidence/INSTRUCTIONS.md: framework
-    singularity/instruction-library/demo-reviewed-routing/INSTRUCTIONS.md: framework
-    singularity/instruction-library/demo-source-interpretation/INSTRUCTIONS.md: framework
     singularity/modelTiers.yml: framework
     singularity/prompts/copilot-planning.md: framework
     singularity/templates/bugfix/spec.md: framework

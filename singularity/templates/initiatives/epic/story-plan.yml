@@ -63,8 +63,9 @@ epics:
         # Set false for follow-up work that may trail the Epic.
         blocking: true
 
-        # Selects the phase sequence the Story will follow.
-        suggestedWorkType: feature
+        # Selects the workflow (its steps) the Story will follow: one of the
+        # repository's workflows, such as spec-driven-standard, bugfix or quick-fix.
+        suggestedWorkType: spec-driven-standard
 
         # Optional business routing. The UI presents these as editable key/value
         # pairs; Jira publication records them in the description, labels, and
@@ -88,7 +89,7 @@ epics:
         dependsOn: []
         # dependsOn:
         #   - story: STORY-002
-        #     requiredPhase: implementation-spec
+        #     requiredPhase: planning
 
         # Interface contracts this Story consumes from another Story.
         consumesContracts: []
