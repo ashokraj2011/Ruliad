@@ -5,8 +5,6 @@ model: [auto]
 tools: [read, search, edit, execute, bash, ask_user, "figma/*", "playwright/*"]
 metadata:
   sflow-label: "Product designer"
-  sflow-phases: "design-intake,design-inventory"
-  sflow-default-for: "design-intake,design-inventory"
   sflow-model-task: "reason"
 ---
 

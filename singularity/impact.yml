@@ -15,7 +15,7 @@ studies:
     unit: story
     method: matched-observational
     eligibility:
-      workTypes: [feature, bugfix, chore]
+      workTypes: [spec-driven-standard, bugfix, quick-fix]
       capabilities: []
     groups:
       - id: baseline

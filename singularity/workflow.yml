@@ -330,7 +330,7 @@ faultRepair:
 
 documents:
   storage: { allowed: [local], default: local }
-  allowedPhases: [intake, requirements, design, implementation-spec, reproduction, fix-design, fix-spec]
+  allowedPhases: [specification, planning, intake]
   maxFileBytes: 26214400
   maxPreviewBytes: 1048576
 
@@ -381,36 +381,11 @@ session:
 # host's MCP UI. Corporate npm registries are honored through normal npm/.npmrc
 # configuration; no registry or credential is stored here.
 mcpServers:
-  figma:
-    label: Figma design context
-    hostReference: figma
-    agents: [product-designer]
-    phases: [design-intake, design-inventory, component-mapping, mobile-spec, visual-verification]
-    tools: [get_metadata, get_design_context, get_screenshot, get_variable_defs, get_code_connect_map]
-    required: false
-    approval: confirm
-    evidence:
-      captureToolCalls: true
-      captureResults: true
   playwright:
     label: Playwright browser automation
     hostReference: playwright
-    agents: [qa, product-designer, poc-automation, poc-explorer, poc-validator, scenario-tester, demo-web-tester]
-    phases: [design-intake, design-inventory, verification, testing, visual-verification, conformance, poc-ui-exploration, poc-validation, scenario-check, scenario-retest, demo-web-check, demo-web-retest]
-    tools: [browser_navigate, browser_snapshot, browser_click, browser_fill_form, browser_hover, browser_press_key, browser_resize, browser_take_screenshot, browser_console_messages, browser_network_requests]
-    required: false
-    approval: confirm
-    evidence:
-      captureToolCalls: true
-      captureResults: true
-
-  # A private policy scope uses the existing Playwright host without making every workflow
-  # export pull the demo agents/phases (or vice versa) through a shared server declaration.
-  demo-playwright:
-    label: Demo acceptance browser
-    hostReference: playwright
-    agents: [demo-code-checker]
-    phases: [demo-check]
+    agents: [qa]
+    phases: [verification, release]
     tools: [browser_navigate, browser_snapshot, browser_click, browser_fill_form, browser_hover, browser_press_key, browser_resize, browser_take_screenshot, browser_console_messages, browser_network_requests]
     required: false
     approval: confirm
@@ -485,156 +460,93 @@ artifactSets:
       - { path: verification/, role: evidence-collection, required: true }
 
 workTypes:
-  feature:
-    label: Feature
-    phases: [intake, requirements, design, implementation-spec, implementation, verification, conformance]
-    plannedClaims:
-      mode: required
-      clausePhases: [requirements, implementation-spec]
-      owners: { implementation: implementation-spec }
-    templateOverrides:
-      intake: feature/intake.md
-      requirements: feature/requirements.md
-      design: feature/design.md
-      implementation-spec: feature/implementation-spec.md
-    # Every reviewed step may return the Story to any earlier step or to itself.
-    phaseOverrides:
-      requirements: {inputs: [intake], approval: {automatic: when-ready}}
-      design:
-        inputs: [requirements]
-        approval: {rejectTo: [intake, requirements, design], automatic: when-ready}
-      implementation-spec: { inputs: [requirements, design] }
-      implementation:
-        inputs: [design, implementation-spec]
-        approval: { rejectTo: [intake, requirements, design, implementation-spec, implementation] }
-      verification:
-        inputs: [implementation-spec, implementation]
-        approval: {rejectTo: [intake, requirements, design, implementation-spec, implementation, verification], automatic: when-ready}
-        writeScope: artifact-only
-      conformance:
-        inputs: [implementation-spec, implementation, verification]
-        approval: {rejectTo: [intake, requirements, design, implementation-spec, implementation, verification, conformance], automatic: when-ready}
-        testEvidenceFrom: implementation
-      intake:
-        approval:
-          automatic: when-ready
-    because:
-      plannedClaims: The implementation specification adds its own requirement IDs for the technical details, beside the requirements step's.
   bugfix:
     label: Bug fix
-    phases: [intake, reproduction, fix-design, fix-spec, implementation, verification, conformance]
+    phases: [specification, planning, implementation, verification, release]
     plannedClaims:
       mode: required
-      clausePhases: [fix-spec]
-      owners: { implementation: fix-spec }
+      clausePhases: [specification]
+      owners: {implementation: planning}
     templateOverrides:
-      intake: bugfix/intake.md
-      reproduction: bugfix/reproduction.md
-      fix-design: bugfix/fix-design.md
-      fix-spec: bugfix/fix-spec.md
+      specification: bugfix/spec.md
+      planning: spec-driven/plan.md
     # Every reviewed step may return the Story to any earlier step or to itself.
     phaseOverrides:
-      reproduction: {inputs: [intake], approval: {automatic: when-ready}}
-      fix-design: {inputs: [reproduction], approval: {automatic: when-ready}}
-      fix-spec: { inputs: [reproduction, fix-design] }
       implementation:
-        inputs: [fix-spec]
-        approval: { rejectTo: [intake, reproduction, fix-design, fix-spec, implementation] }
+        inputs: [{phase: specification, projection: approved-summary, preserve: [Reproduction and root cause, Actors, User scenarios, Failure and empty states, Permissions, Boundary conditions, Requirements, Non-functional requirements, Assumptions, Out of scope], maximumSummaryBytes: 32768, expansion: hash-bound-reference, fallback: block}, {phase: planning, projection: approved-summary, preserve: [Test strategy, Risks and rollback], maximumSummaryBytes: 24576, expansion: hash-bound-reference, fallback: block}]
+        approval: {rejectTo: [specification, planning, implementation]}
       verification:
-        inputs: [fix-spec, implementation]
-        approval: {rejectTo: [intake, reproduction, fix-design, fix-spec, implementation, verification], automatic: when-ready}
+        inputs: [{phase: specification, projection: approved-summary, preserve: [Reproduction and root cause, Actors, User scenarios, Failure and empty states, Permissions, Boundary conditions, Requirements, Non-functional requirements, Assumptions, Out of scope], maximumSummaryBytes: 32768, expansion: hash-bound-reference, fallback: block}, {phase: planning, projection: approved-summary, preserve: [Test strategy, Risks and rollback], maximumSummaryBytes: 24576, expansion: hash-bound-reference, fallback: block}, {phase: implementation, projection: approved-summary, preserve: [Changed components and decisions, Tests and operational notes], maximumSummaryBytes: 24576, expansion: hash-bound-reference, fallback: block}]
+        approval: {rejectTo: [specification, planning, implementation, verification], automatic: when-ready}
         writeScope: artifact-only
-      conformance:
-        inputs: [fix-spec, implementation, verification]
-        approval: {rejectTo: [intake, reproduction, fix-design, fix-spec, implementation, verification, conformance], automatic: when-ready}
-        testEvidenceFrom: implementation
-      intake:
+      specification:
         approval:
           automatic: when-ready
-  chore:
-    label: Chore
-    phases: [intake, implementation, verification, conformance]
-    templateOverrides:
-      intake: chore/intake.md
-    phaseOverrides:
-      # The intake is the scope-and-plan checkpoint: maintenance outcomes and the supporting files
-      # that deliver them, signed off before anything changes.
-      intake: { artifact: { kind: requirements } }
-      # Chores may deliver an operational/configuration change with no product code. Keep the
-      # shared implementation artifact but do not misclassify this work type as code generation.
-      implementation:
-        inputs: [intake]
-        generation: { task: analyze }
-        approval: { rejectTo: [intake, implementation] }
-        because:
-          generation.task: A chore may change configuration only, so it runs without the code-delivery checks.
-      verification:
-        inputs: [implementation]
-        approval: {rejectTo: [intake, implementation, verification], automatic: when-ready}
-        writeScope: artifact-only
-      conformance:
-        inputs: [implementation, verification]
-        approval: {rejectTo: [intake, implementation, verification, conformance], automatic: when-ready}
-  figma-mobile:
-    label: Figma export to mobile app
-    phases: [design-intake, design-inventory, component-mapping, mobile-spec, implementation, visual-verification, conformance]
-    plannedClaims:
-      mode: required
-      clausePhases: [mobile-spec]
-      owners: { implementation: mobile-spec }
-    designSources:
-      capturePhase: design-intake
-      consumeIn: [design-inventory, component-mapping, mobile-spec, visual-verification, conformance]
-      staleness: warn
-      requireApprovedSet: true
-      inventoryDigest: optional
-    verification:
+      planning:
+        inputs:
+          - phase: specification
+            projection: approved-summary
+            preserve:
+              - Reproduction and root cause
+              - Actors
+              - User scenarios
+              - Failure and empty states
+              - Permissions
+              - Boundary conditions
+              - Requirements
+              - Non-functional requirements
+              - Assumptions
+              - Out of scope
+            maximumSummaryBytes: 32768
+            expansion: hash-bound-reference
+            fallback: block
+      release:
+        inputs:
+          - phase: specification
+          - phase: verification
+            projection: approved-summary
+            preserve:
+              - Acceptance and specification results
+              - Negative, regression, security, and non-functional checks
+            maximumSummaryBytes: 24576
+            expansion: hash-bound-reference
+            fallback: block
+          - phase: implementation
+        testEvidenceFrom: implementation
+        approval:
+          automatic: when-ready
+          rejectTo:
+            - specification
+            - planning
+            - implementation
+            - verification
+            - release
+    spec:
+      mode: enforce
       coverage: enforce
-      profiles:
-        - { id: phone-390x844, label: Phone 390 × 844, width: 390, height: 844, deviceScaleFactor: 1 }
-        - { id: tablet-834x1194, label: Tablet 834 × 1194, width: 834, height: 1194, deviceScaleFactor: 1 }
-      comparison:
-        mode: warn
-        channelTolerance: 8
-        maxDifferingPixelRatio: 0.02
-        maxDifferingPixels: null
-        maxPixels: 40000000
+    sourceReview:
+      mode: enforce
+      phases:
+        - specification
+        - planning
+      reviewerAgent: sflow-source-reviewer
     documents:
-      allowedPhases: [design-intake, design-inventory]
-    templateOverrides:
-      design-intake: figma-mobile/design-intake.md
-      design-inventory: figma-mobile/design-inventory.md
-      component-mapping: figma-mobile/component-mapping.md
-      mobile-spec: figma-mobile/mobile-spec.md
-      implementation: figma-mobile/implementation.md
-      visual-verification: figma-mobile/visual-verification.md
-      conformance: figma-mobile/conformance.md
-    phaseOverrides:
-      design-inventory: {inputs: [design-intake], approval: {automatic: when-ready}}
-      component-mapping: {inputs: [design-inventory], approval: {automatic: when-ready}}
-      mobile-spec: { inputs: [design-inventory, component-mapping] }
-      implementation:
-        inputs: [component-mapping, mobile-spec]
-        approval: { rejectTo: [design-intake, design-inventory, component-mapping, mobile-spec, implementation] }
-      visual-verification: { inputs: [design-inventory, mobile-spec, implementation] }
-      conformance:
-        inputs: [mobile-spec, implementation, visual-verification]
-        approval: {authorities: [design-reviewers, architecture-reviewers, quality-reviewers], minimum: 1, rejectTo: [design-intake, design-inventory, component-mapping, mobile-spec, implementation, visual-verification, conformance], automatic: when-ready}
-    sequenceGates:
-      documentPhase: hard
+      allowedPhases:
+        - specification
+        - planning
   quick-fix:
     label: Quick fix
     # Even a short code change states what it must do and where it lands before code changes: its
     # intake is the scope-and-plan checkpoint one engineer signs off.
-    phases: [intake, implement, verify]
+    phases: [intake, implementation, verification]
     plannedClaims:
       mode: required
       clausePhases: [intake]
-      owners: { implement: intake }
+      owners: {implementation: intake}
     templateOverrides:
       intake: quick-fix/intake.md
-      implement: quick-fix/implement.md
-      verify: quick-fix/verify.md
+      implementation: quick-fix/implement.md
+      verification: quick-fix/verify.md
     phaseOverrides:
       intake:
         label: Scope and plan
@@ -643,8 +555,56 @@ workTypes:
         approval: { authorities: [engineering-reviewers], minimum: 1, rejectTo: [intake] }
         because:
           clarification.mode: A quick fix starts from a concrete change, so its scope step asks only when something is unclear.
-      implement: { inputs: [intake] }
-      verify: { inputs: [intake, implement] }
+      implementation:
+        inputs:
+          - intake
+        generation:
+          requirement: required
+          producer: deterministic
+          task: code
+        approval: none
+        clarification:
+          mode: off
+          maxQuestions: 5
+        because:
+          generation.producer: The quick fix's change is made by SFlow from the approved scope and plan; no agent drafts it.
+          approval.mode: Nobody approves the change on its own; Verification after it checks it, and the low-risk rule or a person approves that.
+      verification:
+        inputs:
+          - intake
+          - implementation
+        generation:
+          requirement: required
+          producer: deterministic
+          task: analyze
+        writeScope: source-and-artifact
+        approval:
+          mode: policy
+          policy: quick-fix-low-risk-v1
+          maximumChangedPaths: 5
+          authorities:
+            - quality-reviewers
+          minimum: 1
+          rejectTo:
+            - intake
+            - implementation
+            - verification
+        qualityCommands:
+          - id: git-diff-check
+            argv:
+              - git
+              - diff
+              - --check
+            modelPolicy: never
+        clarification:
+          mode: off
+          maxQuestions: 5
+        repositoryTests: off
+        because:
+          writeScope: The quick fix keeps its check on the changed code, as shipped, so it may change source files.
+          generation.producer: SFlow runs the quick fix's checks itself and records what they found.
+          approval.mode: The low-risk rule approves a small change whose checks pass; anything else goes to a person.
+          repositoryTests: It runs the checks named in its quality commands, which a repository replaces or extends with its own test command.
 
   # A sample user-defined agent, as `call add` makes one: the folder in
   # singularity/user-defined/careful-change/ runs as this one step (start <WORK-ID> --agent
@@ -661,422 +621,6 @@ workTypes:
       - responsibility: plan
         reason: Careful change plans and makes the change itself, in its one step, from its own instructions.
         authority: engineering-reviewers
-
-  classic-delivery:
-    label: Classic delivery
-    description: Intake, code, testing, and code checking with committed test receipts, the guarded manual REV refinement pilot during Code, and explicit reviewer feedback/rework to Code; REV feedback attachments are evidence only.
-    phases: [intake, implementation, testing, conformance]
-    plannedClaims:
-      mode: required
-      clausePhases: [intake]
-      owners: { implementation: intake }
-    templateOverrides:
-      intake: classic-delivery/intake.md
-      testing: classic-delivery/testing.md
-      conformance: classic-delivery/code-checking.md
-    phaseOverrides:
-      intake:
-        artifact: { kind: requirements }
-        clarification: { mode: required, maxQuestions: 5, topics: [problem, outcome, scope, acceptance criteria, tests] }
-      implementation:
-        label: Code
-        inputs: [intake]
-        approval: { authorities: [engineering-reviewers], minimum: 1, rejectTo: [intake, implementation] }
-      testing:
-        label: Testing
-        inputs: [intake, implementation]
-        writeScope: artifact-only
-        testEvidenceFrom: implementation
-        approval: {authorities: [quality-reviewers], minimum: 1, rejectTo: [intake, implementation, testing], automatic: when-ready}
-        because:
-          writeScope: Classic delivery's testing cites the tests the code step committed and changes no source files.
-      conformance:
-        label: Code checking
-        inputs: [intake, implementation, testing]
-        testEvidenceFrom: implementation
-        approval: {authorities: [quality-reviewers, engineering-reviewers], minimum: 1, rejectTo: [intake, implementation, testing, conformance], automatic: when-ready}
-
-  spec-code-test-loop:
-    label: Spec → code → Playwright review
-    description: A specification-first Story with Code publication, governed Playwright browser observations, and bounded human-directed rework. The optional BRL foundation can inspect or plan the exact retained Code Candidate, but runs fail closed without its approved runner; MCP or BRL observations never replace structured test receipts, Testing, publication, or approval.
-    phases: [specification, implementation, testing, conformance]
-    reworkLoops:
-      - { from: testing, to: implementation, maxAttempts: 3, resetOnPhase: specification }
-    spec: { mode: enforce }
-    plannedClaims:
-      mode: required
-      clausePhases: [specification]
-      owners: { implementation: specification }
-    documents:
-      allowedPhases: [specification]
-    templateOverrides:
-      specification: spec-code-test-loop/specification.md
-      testing: spec-code-test-loop/testing.md
-      conformance: spec-code-test-loop/conformance.md
-    phaseOverrides:
-      implementation:
-        label: Code
-        inputs: [specification]
-        # `/sf-revision-checks` may inspect the installed BRL boundary and plan only from the
-        # current retained REV Candidate. The workflow grants no browser runner, green verdict,
-        # publication bridge, or standing authority merely by selecting this work type.
-        approval: { authorities: [engineering-reviewers], minimum: 1, rejectTo: [specification, implementation] }
-      testing:
-        label: Playwright testing review
-        inputs: [specification, implementation]
-        artifact:
-          validation: { requiredHeadings: [Exact inputs and committed test receipt, Authorized target and environment, Playwright observations, Clause results and gaps, Correction decision, Residual risk] }
-        writeScope: artifact-only
-        testEvidenceFrom: implementation
-        mcp:
-          requiredServers: [playwright]
-          requireSmoke: true
-          evidence:
-            - { server: playwright, tool: browser_navigate, minimum: 1, outputRequired: false }
-            - { server: playwright, tool: browser_snapshot, minimum: 1, outputRequired: true }
-            - { server: playwright, tool: browser_take_screenshot, minimum: 1, outputRequired: true }
-        approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [specification, testing] }
-        because:
-          approval.rejectTo: A failed browser review goes back to the code through the rework loop; a person may send it back to the specification or redo it.
-      conformance:
-        label: Spec, code and test checking
-        inputs: [specification, implementation, testing]
-        artifact:
-          validation: { requiredHeadings: [Exact generation bindings, Clause-by-clause comparison, Unplanned changes and evidence gaps, Correction and final decision] }
-        testEvidenceFrom: implementation
-        approval: {authorities: [quality-reviewers, architecture-reviewers], minimum: 1, rejectTo: [specification, implementation, testing, conformance], automatic: when-ready}
-
-  document-test-repair:
-    label: Document-led acceptance & repair
-    description: Turn approved documents or screenshots into scenarios, test existing behavior first, repair only demonstrated defects, and retest. Completion requires an evidence-backed agent pass and human approval. Browser tools are optional; unavailable tests never count as passes. After two automatic rework rounds, stop for explicit human direction.
-    phases: [document-intake, scenario-check, scenario-repair, scenario-retest]
-    plannedClaims:
-      mode: required
-      clausePhases: [document-intake]
-      owners: { scenario-repair: document-intake }
-    documents: { allowedPhases: [document-intake] }
-    decisions:
-      - id: existing-behavior
-        after: scenario-check
-        kind: branch
-        label: Does the existing behavior satisfy every approved scenario?
-        enforceConditions: true
-        inputs: [{ name: verdict, label: Agent scenario verdict, values: [pass, repair, blocked] }]
-        routes:
-          - id: already-satisfied
-            label: Accept existing behavior — no repair
-            when: { verdict: pass }
-            to: end
-            omits:
-              - responsibility: implement
-                reason: Fresh scenario evidence demonstrates the approved behavior already exists; no product implementation is needed for this Story.
-                authority: quality-reviewers
-          - { id: repair-defect, label: Repair the evidenced defect, when: { verdict: repair }, to: scenario-repair }
-          - { id: restore-test-access, label: Resolve blocked test access and recheck, to: scenario-check }
-        maxRounds: 2
-      - id: repaired-behavior
-        after: scenario-retest
-        kind: branch
-        label: Do the repaired behavior and fresh tests satisfy every approved scenario?
-        enforceConditions: true
-        inputs: [{ name: verdict, label: Agent scenario verdict, values: [pass, repair, blocked] }]
-        routes:
-          - { id: accepted, label: Accept the repaired behavior, when: { verdict: pass }, to: end }
-          - { id: repair-again, label: Repair the remaining evidenced defect, when: { verdict: repair }, to: scenario-repair }
-          - { id: restore-test-access, label: Resolve blocked test access and retest, to: scenario-retest }
-        maxRounds: 2
-
-  demo-web-e2e-testing:
-    label: Demo Web E2E Testing
-    description: Compare a web application with approved screenshots and interaction scenarios using custom agents and skills. Test existing code first, repair demonstrated defects, then retest with fresh evidence. A passing agent verdict and human acceptance are both required. Playwright or an approved repository E2E runner can be used; two automatic backward routes are followed by explicit human direction.
-    phases: [demo-web-intake, demo-web-check, demo-web-repair, demo-web-retest]
-    plannedClaims:
-      mode: required
-      clausePhases: [demo-web-intake]
-      owners: { demo-web-repair: demo-web-intake }
-    documents: { allowedPhases: [demo-web-intake] }
-    decisions:
-      - id: demo-existing-web-behavior
-        after: demo-web-check
-        kind: branch
-        label: Does the current web application meet the approved screenshot and behavior?
-        enforceConditions: true
-        inputs: [{ name: verdict, label: Agent web E2E verdict, values: [pass, repair, blocked] }]
-        routes:
-          - id: already-satisfied
-            label: Accept existing web behavior — no repair
-            when: { verdict: pass }
-            to: end
-            omits:
-              - responsibility: implement
-                reason: Fresh web scenario evidence demonstrates the approved screenshot and behavior already match; no product repair is needed.
-                authority: quality-reviewers
-          - { id: repair-web-defect, label: Repair the demonstrated web defect, when: { verdict: repair }, to: demo-web-repair }
-          - { id: restore-web-access, label: Restore authorized test access and recheck, to: demo-web-check }
-        maxRounds: 2
-      - id: demo-repaired-web-behavior
-        after: demo-web-retest
-        kind: branch
-        label: Do fresh web tests and screenshot comparison pass after repair?
-        enforceConditions: true
-        inputs: [{ name: verdict, label: Agent web E2E verdict, values: [pass, repair, blocked] }]
-        routes:
-          - { id: accepted, label: Accept the tested web repair, when: { verdict: pass }, to: end }
-          - { id: repair-web-again, label: Repair the remaining web defect, when: { verdict: repair }, to: demo-web-repair }
-          - { id: restore-web-access, label: Restore authorized test access and retest, to: demo-web-retest }
-        maxRounds: 2
-
-  demo-check-repair-close:
-    label: Demo — Check, Repair & Close
-    description: Four phases with agent-attached custom skills. Capture screenshots, documents and observable scenarios; check existing code first; repair demonstrated defects and return to checking; close with a retained report only after a fresh pass and human acceptance. Automatic routing retains human checkpoints. Three backward routes per decision require renewed human direction, never a false pass.
-    phases: [demo-intake, demo-check, demo-repair, demo-close]
-    # The natural closing endpoint can also be reached without a new repair. Account for
-    # that no-additional-implementation responsibility at the endpoint, not only the skip edge.
-    omits:
-      - responsibility: implement
-        reason: The approved final check proves current code meets the scenarios; retained repair history is reported separately and no additional implementation is needed to close.
-        authority: quality-reviewers
-    plannedClaims:
-      mode: required
-      clausePhases: [demo-intake]
-      owners: { demo-repair: demo-intake }
-    documents: { allowedPhases: [demo-intake] }
-    decisions:
-      - id: demo-check-result
-        after: demo-check
-        kind: branch
-        label: Does fresh evidence satisfy every approved scenario?
-        enforceConditions: true
-        inputs: [{ name: verdict, label: Evidence-backed checker verdict, values: [pass, repair, blocked] }]
-        routes:
-          - id: demo-pass-to-close
-            label: Accept the checked behavior and prepare closing documents
-            when: { verdict: pass }
-            to: demo-close
-            omits:
-              - responsibility: implement
-                reason: Fresh checks demonstrate the current code already meets the approved scenarios, including any retained earlier repairs; no additional implementation is needed on this route.
-                authority: quality-reviewers
-          - { id: demo-repair-defect, label: Repair the demonstrated defect, when: { verdict: repair }, to: demo-repair }
-          - { id: demo-recheck-access, label: Resolve unavailable evidence or access and recheck, to: demo-check }
-        maxRounds: 3
-      - id: demo-repair-handoff
-        after: demo-repair
-        kind: branch
-        label: Retest the repair or return changed scope to intake
-        enforceConditions: true
-        inputs: [{ name: next, label: Reviewed repair handoff, values: [recheck, revise-intake] }]
-        routes:
-          - { id: demo-retest-repair, label: Independently check the repaired code, when: { next: recheck }, to: demo-check }
-          - { id: demo-revise-intake, label: Review changed intent or repair scope, to: demo-intake }
-        maxRounds: 3
-
-  demo-instruction-test-loop:
-    label: Demo — Instruction-composed Test Loop
-    description: Custom agents and skills compose reusable instructions at explicit procedure steps. Intake pins documents and screenshots; an independent checker proposes pass, repair or blocked from fresh evidence; repair returns to checking; closing retains results. Automatic routing keeps human approval checkpoints and a three-round bound.
-    phases: [demo-instruction-intake, demo-instruction-test, demo-instruction-repair, demo-instruction-close]
-    intelligence: { worldModel: off, ast: off, agentBriefs: off }
-    omits:
-      - { responsibility: implement, reason: The approved final check proves no additional repair is needed; earlier repair history is retained in closing documents., authority: quality-reviewers }
-    plannedClaims:
-      mode: required
-      clausePhases: [demo-instruction-intake]
-      owners: { demo-instruction-repair: demo-instruction-intake }
-    documents: { allowedPhases: [demo-instruction-intake] }
-    decisions:
-      - id: demo-instruction-test-result
-        after: demo-instruction-test
-        kind: branch
-        label: Do fresh tests and source comparisons satisfy every approved scenario?
-        enforceConditions: true
-        inputs: [{ name: verdict, label: Evidence-backed checker verdict, values: [pass, repair, blocked] }]
-        routes:
-          - id: demo-instruction-pass
-            label: Review the passing check and prepare closing documents
-            when: { verdict: pass }
-            to: demo-instruction-close
-            omits:
-              - { responsibility: implement, reason: Fresh evidence proves current code satisfies the agreed scenarios without another repair., authority: quality-reviewers }
-          - { id: demo-instruction-fix, label: Repair the observed defect, when: { verdict: repair }, to: demo-instruction-repair }
-          - { id: demo-instruction-access, label: Restore test access or missing evidence and recheck, to: demo-instruction-test }
-        maxRounds: 3
-      - id: demo-instruction-repair-result
-        after: demo-instruction-repair
-        kind: branch
-        label: Independently retest the repair or review changed scope
-        enforceConditions: true
-        inputs: [{ name: next, label: Repair handoff, values: [recheck, revise-intake] }]
-        routes:
-          - { id: demo-instruction-retest, label: Check the repaired current revision, when: { next: recheck }, to: demo-instruction-test }
-          - { id: demo-instruction-scope, label: Review new scope at intake, to: demo-instruction-intake }
-        maxRounds: 3
-
-  poc-lite:
-    label: POC Lite — local governed change
-    description: A model-free four-checkpoint demonstration with repository-native validation and one explicit human finish decision; it imposes no MCP, tracker, or hosted-service dependency.
-    phases: [poc-lite-plan, poc-lite-act, poc-lite-verify, poc-lite-finalize]
-    # A model-free demonstration defines no requirement clauses, so it omits scope; the final reviewer
-    # records why scope does not apply before the Story finishes.
-    omits:
-      - responsibility: scope
-        reason: POC Lite demonstrates the governed lifecycle on one bounded local change and defines no requirement clauses.
-        authority: quality-reviewers
-    intelligence: { worldModel: off, ast: off, agentBriefs: off }
-    templateOverrides:
-      poc-lite-plan: poc-lite/plan.md
-      poc-lite-act: poc-lite/act.md
-      poc-lite-verify: poc-lite/verify.md
-      poc-lite-finalize: poc-lite/finalize.md
-    phaseOverrides:
-      poc-lite-act: { inputs: [poc-lite-plan] }
-      poc-lite-verify: { inputs: [poc-lite-plan, poc-lite-act] }
-      poc-lite-finalize: { inputs: [poc-lite-plan, poc-lite-act, poc-lite-verify] }
-
-  benchmarking-a:
-    label: Benchmark A — governed intelligence
-    description: Measures the Repository brief, bounded AST, and approval-bound agent-brief context; unavailable intelligence is a degraded benchmark run, not a lifecycle refusal.
-    # Experimental arm: identical lifecycle, templates, agents, artifacts, and approvals to
-    # Benchmark B. Only the pinned intelligence profile and input projection differ.
-    phases: [intake, design, implementation, testing, conformance]
-    plannedClaims:
-      mode: required
-      clausePhases: [intake]
-      owners: { implementation: design }
-    intelligence: { worldModel: required, ast: optional-context, agentBriefs: required }
-    templateOverrides:
-      intake: benchmark/intake.md
-      design: benchmark/design.md
-      implementation: benchmark/implementation.md
-      testing: benchmark/testing.md
-      conformance: benchmark/conformance.md
-    phaseOverrides:
-      intake:
-        artifact: { kind: requirements }
-        approval:
-          automatic: when-ready
-      design:
-        inputs:
-          - { phase: intake, projection: approved-summary, preserve: [Success criteria, Scope and constraints], maximumSummaryBytes: 16384, expansion: hash-bound-reference, fallback: block }
-        approval: { authorities: [architecture-reviewers], minimum: 1, rejectTo: [intake, design] }
-      implementation:
-        inputs:
-          - { phase: design, projection: approved-summary, preserve: [Design and interfaces, Risks and rollback], maximumSummaryBytes: 16384, expansion: hash-bound-reference, fallback: block }
-        approval: { rejectTo: [intake, design, implementation] }
-      testing:
-        inputs:
-          - { phase: intake, projection: approved-summary, preserve: [Success criteria], maximumSummaryBytes: 12288, expansion: hash-bound-reference, fallback: block }
-          - { phase: implementation, projection: approved-summary, preserve: [Changed components, Validation and operational notes], maximumSummaryBytes: 16384, expansion: hash-bound-reference, fallback: block }
-        approval: {rejectTo: [intake, design, implementation, testing], automatic: when-ready}
-        writeScope: artifact-only
-      conformance:
-        inputs:
-          - { phase: intake, projection: approved-summary, preserve: [Success criteria], maximumSummaryBytes: 12288, expansion: hash-bound-reference, fallback: block }
-          - { phase: design, projection: approved-summary, preserve: [Design and interfaces], maximumSummaryBytes: 12288, expansion: hash-bound-reference, fallback: block }
-          - { phase: implementation, projection: approved-summary, preserve: [Changed components], maximumSummaryBytes: 12288, expansion: hash-bound-reference, fallback: block }
-          - { phase: testing, projection: approved-summary, preserve: [Test evidence and results], maximumSummaryBytes: 16384, expansion: hash-bound-reference, fallback: block }
-        approval: {authorities: [quality-reviewers, architecture-reviewers], minimum: 1, rejectTo: [intake, design, implementation, testing, conformance], automatic: when-ready}
-        testEvidenceFrom: implementation
-
-  benchmarking-b:
-    label: Benchmark B — generic context
-    description: Uses full approved artifacts without the Repository brief, AST, or agent-brief enrichment.
-    # Control arm: full approved upstream artifacts, with no world-model, AST, or agent-brief
-    # enrichment. The lifecycle contract remains byte-for-byte comparable with Benchmark A.
-    phases: [intake, design, implementation, testing, conformance]
-    plannedClaims:
-      mode: required
-      clausePhases: [intake]
-      owners: { implementation: design }
-    intelligence: { worldModel: off, ast: off, agentBriefs: off }
-    templateOverrides:
-      intake: benchmark/intake.md
-      design: benchmark/design.md
-      implementation: benchmark/implementation.md
-      testing: benchmark/testing.md
-      conformance: benchmark/conformance.md
-    phaseOverrides:
-      intake: {artifact: {kind: requirements}, approval: {automatic: when-ready}}
-      design:
-        inputs: [intake]
-        approval: { authorities: [architecture-reviewers], minimum: 1, rejectTo: [intake, design] }
-      implementation:
-        inputs: [design]
-        approval: { rejectTo: [intake, design, implementation] }
-      testing:
-        inputs: [intake, implementation]
-        approval: {rejectTo: [intake, design, implementation, testing], automatic: when-ready}
-        writeScope: artifact-only
-      conformance:
-        inputs: [intake, design, implementation, testing]
-        approval: {authorities: [quality-reviewers, architecture-reviewers], minimum: 1, rejectTo: [intake, design, implementation, testing, conformance], automatic: when-ready}
-        testEvidenceFrom: implementation
-
-  poc-workflow:
-    label: POC workflow — enterprise Playwright
-    description: The existing enterprise browser-regression profile for TypeScript Playwright suites run through npm — its validation gates run `npx --no-install tsc --noEmit` and `npx --no-install playwright test` — with governed Playwright MCP evidence and independent publication review.
-    # A governed UI-regression proof of concept: understand the requested target, calculate the
-    # change footprint, observe the live UI, author repository-native Playwright tests, validate
-    # them with bounded repair, and stop at a human publication decision. The selected remote base
-    # and isolated Story branch are supplied by normal Story start; this profile never writes the
-    # selected base branch directly.
-    phases: [poc-intake, poc-impact-analysis, poc-ui-exploration, poc-test-generation, poc-validation, poc-publication-review]
-    plannedClaims:
-      mode: required
-      clausePhases: [poc-intake]
-      owners: { poc-test-generation: poc-ui-exploration }
-    templateOverrides:
-      poc-intake: poc-workflow/intake.md
-      poc-impact-analysis: poc-workflow/impact-analysis.md
-      poc-ui-exploration: poc-workflow/ui-exploration.md
-      poc-test-generation: poc-workflow/test-generation.md
-      poc-validation: poc-workflow/validation.md
-      poc-publication-review: poc-workflow/publication-review.md
-    phaseOverrides:
-      poc-intake: {artifact: {kind: requirements}, approval: {automatic: when-ready}}
-      poc-impact-analysis: {inputs: [poc-intake], approval: {automatic: when-ready}}
-      poc-ui-exploration: { inputs: [poc-intake, poc-impact-analysis] }
-      poc-test-generation: { inputs: [poc-intake, poc-impact-analysis, poc-ui-exploration] }
-      poc-validation: { inputs: [poc-impact-analysis, poc-ui-exploration, poc-test-generation] }
-      poc-publication-review: { inputs: [poc-intake, poc-impact-analysis, poc-ui-exploration, poc-test-generation, poc-validation] }
-    documents:
-      allowedPhases:
-        - poc-intake
-        - poc-impact-analysis
-        - poc-ui-exploration
-
-  reference-driven-build:
-    label: Reference-driven build
-    description: Creates a new implementation in the delivery repository from one or more immutable, read-only repository branches pinned at Story intake.
-    references: { mode: required }
-    phases: [specification, planning, implementation, convergence, verification, release]
-    # Supporting documents belong to the phases that read sources: the specification cites them
-    # and planning checks the plan against them.
-    documents: { allowedPhases: [specification, planning] }
-    spec: { mode: enforce }
-    plannedClaims:
-      mode: required
-      clausePhases: [specification]
-      owners: { implementation: planning }
-    templateOverrides:
-      specification: spec-driven/spec.md
-      planning: spec-driven/plan.md
-      convergence: spec-driven/convergence.md
-    # Every reviewed step may return the Story to any earlier step or to itself; the shared
-    # planning, convergence and release steps already declare these returns.
-    phaseOverrides:
-      planning: { inputs: [specification] }
-      implementation:
-        inputs: [specification, planning]
-        approval: { rejectTo: [specification, planning, implementation] }
-      convergence: { inputs: [specification, planning, implementation] }
-      verification:
-        inputs: [specification, planning, implementation]
-        approval: {rejectTo: [specification, planning, implementation, convergence, verification], automatic: when-ready}
-        writeScope: artifact-only
-      release: {inputs: [verification, implementation], approval: {automatic: when-ready}, testEvidenceFrom: implementation}
-      specification:
-        approval:
-          automatic: when-ready
 
   spec-driven-standard:
     label: Spec-Driven Standard
@@ -1156,67 +700,6 @@ workTypes:
       specification:
         approval:
           automatic: when-ready
-  findings-remediation:
-    label: Security and TLM remediation
-    description: Fixes security findings and TLM items picked from the findings register. A major upgrade is listed for a person and never made by itself; verification runs all existing tests.
-    phases:
-      - findings-intake
-      - remediation-plan
-      - implementation
-      - verification
-      - conformance
-    plannedClaims:
-      mode: required
-      clausePhases:
-        - findings-intake
-      owners:
-        implementation: remediation-plan
-    phaseOverrides:
-      remediation-plan:
-        inputs:
-          - findings-intake
-      implementation:
-        inputs:
-          - findings-intake
-          - remediation-plan
-        approval:
-          rejectTo:
-            - findings-intake
-            - remediation-plan
-            - implementation
-      verification:
-        inputs:
-          - remediation-plan
-          - implementation
-        approval:
-          rejectTo:
-            - findings-intake
-            - remediation-plan
-            - implementation
-            - verification
-          automatic: when-ready
-        writeScope: artifact-only
-      conformance:
-        inputs:
-          - remediation-plan
-          - implementation
-          - verification
-        approval:
-          rejectTo:
-            - findings-intake
-            - remediation-plan
-            - implementation
-            - verification
-            - conformance
-          automatic: when-ready
-        testEvidenceFrom: implementation
-      findings-intake:
-        approval:
-          automatic: when-ready
-    documents:
-      allowedPhases:
-        - findings-intake
-        - remediation-plan
   test-run:
     label: Test run
     description: Runs the repository's own tests and has a quality reviewer sign off what they found; nothing is changed.
@@ -1244,116 +727,6 @@ phases:
     writeScope: artifact-only
     approval: { authorities: [product-approvers], minimum: 1, rejectTo: [intake] }
     intent: intake
-  requirements:
-    label: Requirements
-    defaultTemplate: feature/requirements.md
-    artifact: { path: artifacts/requirements/requirements.md, kind: requirements, minimumBytes: 300 }
-    clarification:
-      mode: when-needed
-      maxQuestions: 5
-      topics: [scope, acceptance criteria, dependencies, constraints, risks]
-    writeScope: artifact-only
-    approval: { authorities: [product-approvers], minimum: 1, rejectTo: [intake, requirements] }
-    intent: requirements
-  design:
-    label: Architecture and design
-    defaultTemplate: feature/design.md
-    artifact: { path: artifacts/design/design.md, kind: design, minimumBytes: 300 }
-    clarification:
-      mode: when-needed
-      maxQuestions: 5
-      topics: [boundaries, contracts, failure behavior, security, migration]
-    writeScope: artifact-only
-    approval: { authorities: [architecture-reviewers], minimum: 1, rejectTo: [requirements, design] }
-    intent: design
-  implementation-spec:
-    label: Implementation specification
-    defaultTemplate: feature/implementation-spec.md
-    artifact: { path: artifacts/implementation-spec/implementation-spec.md, kind: implementation-spec, minimumBytes: 400 }
-    clarification:
-      mode: when-needed
-      maxQuestions: 5
-      topics: [interfaces, data, security, observability, migration, tests]
-    writeScope: artifact-only
-    approval: { authorities: [architecture-reviewers], minimum: 1, rejectTo: [intake, requirements, design, implementation-spec] }
-    intent: plan
-  reproduction:
-    label: Reproduction
-    defaultTemplate: bugfix/reproduction.md
-    artifact: { path: artifacts/reproduction/reproduction.md, kind: reproduction, minimumBytes: 250 }
-    clarification:
-      mode: when-needed
-      maxQuestions: 5
-      topics: [observed behavior, expected behavior, reproduction, environment, impact]
-    writeScope: artifact-only
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [intake, reproduction] }
-    intent: design
-  fix-design:
-    label: Fix design
-    defaultTemplate: bugfix/fix-design.md
-    artifact: { path: artifacts/fix-design/fix-design.md, kind: fix-design, minimumBytes: 250 }
-    clarification:
-      mode: when-needed
-      maxQuestions: 5
-      topics: [root cause, scope, regression risk, compatibility, rollback]
-    writeScope: artifact-only
-    approval: { authorities: [architecture-reviewers], minimum: 1, rejectTo: [intake, reproduction, fix-design] }
-    intent: design
-  fix-spec:
-    label: Fix specification
-    defaultTemplate: bugfix/fix-spec.md
-    artifact: { path: artifacts/fix-spec/fix-spec.md, kind: implementation-spec, minimumBytes: 300 }
-    clarification:
-      mode: when-needed
-      maxQuestions: 5
-      topics: [changed behavior, test expectations, compatibility, failure behavior, rollback]
-    writeScope: artifact-only
-    approval: { authorities: [architecture-reviewers], minimum: 1, rejectTo: [intake, reproduction, fix-design, fix-spec] }
-    intent: plan
-  design-intake:
-    label: Design package intake
-    defaultTemplate: figma-mobile/design-intake.md
-    artifact: { path: artifacts/design-intake/design-package-intake.md, kind: design-intake, minimumBytes: 350 }
-    clarification:
-      mode: required
-      maxQuestions: 5
-      topics: [target platforms, screen states, interactions, accessibility, design constraints]
-    writeScope: artifact-only
-    approval: { authorities: [design-reviewers], minimum: 1, rejectTo: [design-intake] }
-    intent: intake
-  design-inventory:
-    label: Screen and design inventory
-    defaultTemplate: figma-mobile/design-inventory.md
-    artifact: { path: artifacts/design-inventory/design-inventory.md, kind: design-inventory, minimumBytes: 500 }
-    clarification:
-      mode: when-needed
-      maxQuestions: 5
-      topics: [screen states, transitions, assets, responsive behavior, evidence gaps]
-    writeScope: artifact-only
-    approval: { authorities: [design-reviewers], minimum: 1, rejectTo: [design-intake, design-inventory] }
-    intent: design
-  component-mapping:
-    label: Mobile component mapping
-    defaultTemplate: figma-mobile/component-mapping.md
-    artifact: { path: artifacts/component-mapping/component-mapping.md, kind: component-mapping, minimumBytes: 500 }
-    clarification:
-      mode: when-needed
-      maxQuestions: 5
-      topics: [component ownership, navigation, state, data contracts, accessibility]
-    writeScope: artifact-only
-    approval: { authorities: [architecture-reviewers], minimum: 1, rejectTo: [design-intake, design-inventory, component-mapping] }
-    intent: design
-  mobile-spec:
-    label: Mobile implementation specification
-    defaultTemplate: figma-mobile/mobile-spec.md
-    artifact: { path: artifacts/mobile-spec/mobile-spec.md, kind: implementation-spec, minimumBytes: 700 }
-    clarification:
-      mode: when-needed
-      maxQuestions: 5
-      topics: [behavior, interfaces, failure states, analytics, testing]
-    writeScope: artifact-only
-    approval: { authorities: [architecture-reviewers], minimum: 1, rejectTo: [design-intake, design-inventory, component-mapping, mobile-spec] }
-    intent: plan
   implementation:
     label: Implementation
     defaultTemplate: common/implementation.md
@@ -1370,7 +743,7 @@ phases:
     label: Verification
     defaultTemplate: common/verification.md
     artifact: { path: artifacts/verification/test-evidence.md, kind: test-evidence, minimumBytes: 300 }
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [test gaps, environment, evidence, deviations] }
+    clarification: {mode: off, maxQuestions: 5}
     writeScope: artifact-only
     approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [implementation, verification] }
     qualityCommands: []
@@ -1383,518 +756,7 @@ phases:
     testEvidenceFrom: false
     because:
       testEvidenceFrom: It runs the repository's tests itself, reusing the code step's run on unchanged code, so a failing test goes back to the code step on its own (D1) instead of only reading the code step's results.
-  testing:
-    label: Testing
-    defaultTemplate: benchmark/testing.md
-    artifact: { path: artifacts/testing/test-evidence.md, kind: test-evidence, minimumBytes: 300 }
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [test gaps, environment, evidence, deviations] }
-    writeScope: artifact-only
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [implementation, testing] }
-    qualityCommands: []
-    # As for verification. A review of one code step's committed test receipt (testEvidenceFrom)
-    # does not run them again.
-    repositoryTests: run
-    intent: test
-    testEvidenceFrom: false
-    because:
-      testEvidenceFrom: It runs the repository's tests itself, reusing the code step's run on unchanged code, so a failing test goes back to the code step on its own (D1) instead of only reading the code step's results.
-  visual-verification:
-    label: Mobile visual verification
-    defaultTemplate: figma-mobile/visual-verification.md
-    artifact: { path: artifacts/visual-verification/visual-comparison.md, kind: visual-test-evidence, minimumBytes: 600 }
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [visual tolerance, device evidence, accessibility, deviations] }
-    writeScope: source-and-artifact
-    approval: { authorities: [design-reviewers, quality-reviewers], minimum: 1, rejectTo: [design-intake, design-inventory, component-mapping, mobile-spec, implementation, visual-verification] }
-    qualityCommands: []
-    intent: test
-    repositoryTests: off
-    because:
-      writeScope: Visual verification may correct screen differences and their tests itself, so it may change source files and a person approves it.
-      repositoryTests: It compares the screens with the approved design on the chosen devices; the repository's whole test suite could stop it on failures unrelated to the screens.
-  conformance:
-    label: Spec-to-code conformance
-    defaultTemplate: common/conformance.md
-    artifact: { path: artifacts/conformance/spec-code-comparison.md, kind: conformance-report, minimumBytes: 400 }
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [approved deviations, missing evidence, unplanned work] }
-    writeScope: artifact-only
-    comparison: { identifiers: [acceptance-criteria, specification], verdicts: [matched, partial, missing, deviated, unplanned] }
-    approval: { authorities: [quality-reviewers, architecture-reviewers], minimum: 1, rejectTo: [implementation-spec, fix-spec, implementation, verification, conformance] }
-    intent: review
-
-  # POC workflow phases are intentionally private to `poc-workflow`. A failed validation is
-  # rejected to exploration, generation, or validation for a human-directed repair generation;
-  # there is no autonomous convergence loop and publication remains a separate human gate.
-  document-intake:
-    label: Documents and scenario intake
-    defaultTemplate: document-test-repair/intake.md
-    artifact:
-      path: artifacts/document-intake/intake.md
-      kind: requirements
-      minimumBytes: 500
-      validation: { requiredHeadings: [Approved sources, Scope and acceptance criteria, Scenario matrix, Test tool and authorized environment, Planned implementation evidence, Repair and acceptance agreement] }
-    authoringSkill: sf-document-intake
-    clarification: { mode: required, maxQuestions: 5, topics: [source interpretation, observable acceptance, test tool, authorized target, repair boundary] }
-    generation: { task: clarify }
-    writeScope: artifact-only
-    approval: { authorities: [product-approvers], minimum: 1, rejectTo: [document-intake] }
-    qualityCommands: []
-    intent: intake
-  scenario-check:
-    label: Test existing behavior
-    defaultTemplate: document-test-repair/check.md
-    artifact:
-      path: artifacts/scenario-check/scenario-results.md
-      kind: test-evidence
-      minimumBytes: 500
-      validation: { requiredHeadings: [Pinned inputs and tested revision, Tool execution and evidence, Scenario results, Agent verdict and repair request, Human acceptance] }
-    inputs: [document-intake]
-    authoringSkill: sf-scenario-check
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [test access, inconclusive evidence, defect classification] }
-    generation: { task: analyze }
-    writeScope: artifact-only
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [document-intake, scenario-check] }
-    # Negative observations are reviewable reports, not passing quality gates. The tester runs the
-    # intake's authorized commands/tools and retains their results. Code repair has its own kernel
-    # structured-test publication gate; optional MCP observations never replace that receipt.
-    qualityCommands: []
-    intent: test
-    repositoryTests: off
-    because:
-      repositoryTests: It checks the approved scenarios with the test tool chosen at intake; the repository's whole test suite could stop it on failures unrelated to them.
-  scenario-repair:
-    label: Repair code and tests
-    defaultTemplate: document-test-repair/repair.md
-    artifact:
-      path: artifacts/scenario-repair/implementation-summary.md
-      kind: implementation-summary
-      minimumBytes: 400
-      validation: { requiredHeadings: [Approved defect and scope, Changes and clause bindings, Test results and regression evidence, Remaining risks] }
-    inputs: [document-intake, scenario-check]
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [root cause, authorized scope, repair risks] }
-    generation: { task: code }
-    writeScope: source-and-artifact
-    approval: { authorities: [engineering-reviewers], minimum: 1, rejectTo: [document-intake, scenario-check, scenario-repair] }
-    qualityCommands: []
-    intent: code
-  scenario-retest:
-    label: Retest and accept
-    defaultTemplate: document-test-repair/check.md
-    artifact:
-      path: artifacts/scenario-retest/scenario-results.md
-      kind: test-evidence
-      minimumBytes: 500
-      validation: { requiredHeadings: [Pinned inputs and tested revision, Tool execution and evidence, Scenario results, Agent verdict and repair request, Human acceptance] }
-    inputs: [document-intake, scenario-check, scenario-repair]
-    testEvidenceFrom: scenario-repair
-    authoringSkill: sf-scenario-check
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [test access, inconclusive evidence, remaining defects] }
-    generation: { task: analyze }
-    writeScope: artifact-only
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [document-intake, scenario-check, scenario-repair, scenario-retest] }
-    qualityCommands: []
-    intent: test
-    repositoryTests: off
-    because:
-      repositoryTests: It checks the approved scenarios with the test tool chosen at intake; the repository's whole test suite could stop it on failures unrelated to them.
-
-  demo-web-intake:
-    label: Screenshot and web scenario intake
-    defaultTemplate: demo-web-e2e-testing/intake.md
-    artifact:
-      path: artifacts/demo-web-intake/intake.md
-      kind: requirements
-      minimumBytes: 500
-      validation: { requiredHeadings: [Approved screenshots, Scope and acceptance criteria, Scenario matrix, Test environment and commands, Planned implementation evidence, Repair and acceptance agreement] }
-    authoringSkill: sf-document-intake
-    clarification: { mode: required, maxQuestions: 5, topics: [screenshot interpretation, visual tolerance, interaction expectations, test environment, repair boundary] }
-    generation: { task: clarify }
-    writeScope: artifact-only
-    approval: { authorities: [product-approvers], minimum: 1, rejectTo: [demo-web-intake] }
-    qualityCommands: []
-    intent: intake
-  demo-web-check:
-    label: Check current web application
-    defaultTemplate: demo-web-e2e-testing/check.md
-    artifact:
-      path: artifacts/demo-web-check/web-e2e-results.md
-      kind: test-evidence
-      minimumBytes: 500
-      validation: { requiredHeadings: [Pinned inputs and tested revision, Browser and test execution, Screenshot comparison, Scenario results, Agent verdict and repair request, Human acceptance] }
-    inputs: [demo-web-intake]
-    authoringSkill: sf-scenario-check
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [test access, ambiguous screenshots, defect classification] }
-    generation: { task: analyze }
-    writeScope: artifact-only
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [demo-web-intake, demo-web-check] }
-    qualityCommands: []
-    intent: test
-    repositoryTests: off
-    because:
-      repositoryTests: It checks the approved scenarios with the test tool chosen at intake; the repository's whole test suite could stop it on failures unrelated to them.
-  demo-web-repair:
-    label: Repair web code and regression tests
-    defaultTemplate: demo-web-e2e-testing/repair.md
-    artifact:
-      path: artifacts/demo-web-repair/implementation-summary.md
-      kind: implementation-summary
-      minimumBytes: 400
-      validation: { requiredHeadings: [Approved defect and scope, Changes and clause bindings, Test results and regression evidence, Remaining risks] }
-    inputs: [demo-web-intake, demo-web-check]
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [root cause, allowed paths, repair risks] }
-    generation: { task: code }
-    writeScope: source-and-artifact
-    approval: { authorities: [engineering-reviewers], minimum: 1, rejectTo: [demo-web-intake, demo-web-check, demo-web-repair] }
-    qualityCommands: []
-    intent: code
-  demo-web-retest:
-    label: Retest web behavior and accept
-    defaultTemplate: demo-web-e2e-testing/check.md
-    artifact:
-      path: artifacts/demo-web-retest/web-e2e-results.md
-      kind: test-evidence
-      minimumBytes: 500
-      validation: { requiredHeadings: [Pinned inputs and tested revision, Browser and test execution, Screenshot comparison, Scenario results, Agent verdict and repair request, Human acceptance] }
-    inputs: [demo-web-intake, demo-web-check, demo-web-repair]
-    testEvidenceFrom: demo-web-repair
-    authoringSkill: sf-scenario-check
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [test access, inconclusive evidence, remaining defects] }
-    generation: { task: analyze }
-    writeScope: artifact-only
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [demo-web-intake, demo-web-check, demo-web-repair, demo-web-retest] }
-    qualityCommands: []
-    intent: test
-    repositoryTests: off
-    because:
-      repositoryTests: It checks the approved scenarios with the test tool chosen at intake; the repository's whole test suite could stop it on failures unrelated to them.
-
-  demo-intake:
-    label: Intake and acceptance agreement
-    defaultTemplate: demo-check-repair-close/intake.md
-    artifact:
-      path: artifacts/demo-intake/intake.md
-      kind: requirements
-      minimumBytes: 500
-      validation: { requiredHeadings: [Approved sources, Scope and acceptance criteria, Scenario matrix, Test environment and commands, Planned implementation evidence, Routing and human checkpoints] }
-    authoringSkill: sf-document-intake
-    clarification: { mode: required, maxQuestions: 5, topics: [source interpretation, expected behavior, test environment, repair scope, human checkpoints] }
-    generation: { task: clarify }
-    writeScope: artifact-only
-    approval: { authorities: [product-approvers], minimum: 1, rejectTo: [demo-intake] }
-    qualityCommands: []
-    intent: intake
-  demo-check:
-    label: Check code against approved scenarios
-    defaultTemplate: demo-check-repair-close/check.md
-    artifact:
-      path: artifacts/demo-check/check-results.md
-      kind: test-evidence
-      minimumBytes: 500
-      validation: { requiredHeadings: [Pinned inputs and tested revision, Test execution and evidence, Source and visual comparison, Scenario results, Verdict and repair request, Human checkpoint] }
-    inputs: [demo-intake]
-    authoringSkill: sf-scenario-check
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [test access, inconclusive evidence, defect classification] }
-    generation: { task: analyze }
-    writeScope: artifact-only
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [demo-intake, demo-check] }
-    # Failure reports must be reviewable so they can authorize repair. Their actual execution
-    # evidence is retained in the report; failed or unavailable tests cannot produce verdict=pass.
-    qualityCommands: []
-    intent: test
-    repositoryTests: off
-    because:
-      repositoryTests: It checks the approved scenarios with the test tool chosen at intake; the repository's whole test suite could stop it on failures unrelated to them.
-  demo-repair:
-    label: Repair code and regression tests
-    defaultTemplate: demo-check-repair-close/repair.md
-    artifact:
-      path: artifacts/demo-repair/implementation-summary.md
-      kind: implementation-summary
-      minimumBytes: 400
-      validation: { requiredHeadings: [Agent brief, Approved defect and scope, Changes and clause bindings, Test results and regression evidence, Handoff and remaining risks] }
-    inputs: [demo-intake, demo-check]
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [root cause, allowed paths, repair risks] }
-    generation: { task: code }
-    writeScope: source-and-artifact
-    approval: { authorities: [engineering-reviewers], minimum: 1, rejectTo: [demo-intake, demo-check, demo-repair] }
-    qualityCommands: []
-    intent: code
-  demo-close:
-    label: Closing documents and human acceptance
-    defaultTemplate: demo-check-repair-close/close.md
-    artifact:
-      path: artifacts/demo-close/closing-report.md
-      kind: publication-review
-      minimumBytes: 500
-      validation: { requiredHeadings: [Agent brief, Approved scope and final revision, Final check and evidence, Repair history and no-change accounting, Residual risks and operational handoff, Human closing decision] }
-    inputs: [demo-intake, demo-check, { phase: demo-repair, optional: true }]
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [residual risk, final acceptance, operational handoff] }
-    generation: { task: summarize }
-    writeScope: artifact-only
-    approval: {authorities: [quality-reviewers], minimum: 1, rejectTo: [demo-intake, demo-check, demo-repair, demo-close], automatic: off}
-    qualityCommands: []
-    intent: report
-    because:
-      approval.automatic: Its report ends in the person's closing decision, so a person approves it.
-
-  demo-instruction-intake:
-    label: Instruction demo — Intake
-    defaultTemplate: demo-check-repair-close/intake.md
-    artifact:
-      path: artifacts/demo-instruction-intake/intake.md
-      kind: requirements
-      minimumBytes: 500
-      validation: { requiredHeadings: [Approved sources, Scope and acceptance criteria, Scenario matrix, Test environment and commands, Planned implementation evidence, Routing and human checkpoints] }
-    authoringSkill: sf-document-intake
-    clarification: { mode: required, maxQuestions: 5, topics: [source interpretation, expected behavior, test tools, repair scope, human checkpoints] }
-    generation: { task: clarify }
-    writeScope: artifact-only
-    approval: { authorities: [product-approvers], minimum: 1, rejectTo: [demo-instruction-intake] }
-    qualityCommands: []
-    intent: intake
-  demo-instruction-test:
-    label: Instruction demo — Test and compare
-    defaultTemplate: demo-check-repair-close/check.md
-    artifact:
-      path: artifacts/demo-instruction-test/test-results.md
-      kind: test-evidence
-      minimumBytes: 500
-      validation: { requiredHeadings: [Pinned inputs and tested revision, Test execution and evidence, Source and visual comparison, Scenario results, Verdict and repair request, Human checkpoint] }
-    inputs: [demo-instruction-intake]
-    authoringSkill: sf-scenario-check
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [test access, missing evidence, defect classification] }
-    generation: { task: analyze }
-    writeScope: artifact-only
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [demo-instruction-intake, demo-instruction-test] }
-    qualityCommands: []
-    intent: test
-    repositoryTests: off
-    because:
-      repositoryTests: It checks the approved scenarios with the test tool chosen at intake; the repository's whole test suite could stop it on failures unrelated to them.
-  demo-instruction-repair:
-    label: Instruction demo — Repair
-    defaultTemplate: demo-check-repair-close/repair.md
-    artifact:
-      path: artifacts/demo-instruction-repair/implementation-summary.md
-      kind: implementation-summary
-      minimumBytes: 400
-      validation: { requiredHeadings: [Agent brief, Approved defect and scope, Changes and clause bindings, Test results and regression evidence, Handoff and remaining risks] }
-    inputs: [demo-instruction-intake, demo-instruction-test]
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [root cause, allowed paths, repair risks] }
-    generation: { task: code }
-    writeScope: source-and-artifact
-    approval: { authorities: [engineering-reviewers], minimum: 1, rejectTo: [demo-instruction-intake, demo-instruction-test, demo-instruction-repair] }
-    qualityCommands: []
-    intent: code
-  demo-instruction-close:
-    label: Instruction demo — Close
-    defaultTemplate: demo-check-repair-close/close.md
-    artifact:
-      path: artifacts/demo-instruction-close/closing-report.md
-      kind: publication-review
-      minimumBytes: 500
-      validation: { requiredHeadings: [Agent brief, Approved scope and final revision, Final check and evidence, Repair history and no-change accounting, Residual risks and operational handoff, Human closing decision] }
-    inputs: [demo-instruction-intake, demo-instruction-test, { phase: demo-instruction-repair, optional: true }]
-    generation: { task: summarize }
-    writeScope: artifact-only
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [final acceptance, residual risk] }
-    approval: {authorities: [quality-reviewers], minimum: 1, rejectTo: [demo-instruction-intake, demo-instruction-test, demo-instruction-repair, demo-instruction-close], automatic: off}
-    qualityCommands: []
-    intent: report
-    because:
-      approval.automatic: Its report ends in the person's closing decision, so a person approves it.
-
-  poc-intake:
-    label: POC intent and environment
-    defaultTemplate: poc-workflow/intake.md
-    artifact:
-      path: artifacts/poc-intake/intake.md
-      kind: poc-intake
-      minimumBytes: 500
-      validation: { requiredHeadings: [Objective and scope, Repository and branch context, Target environment, Test intent and acceptance criteria, Safety and access] }
-    clarification:
-      mode: required
-      maxQuestions: 5
-      topics: [test intent, target environment, acceptance criteria, access and safety, exclusions]
-    writeScope: artifact-only
-    generation: { task: clarify }
-    approval: { authorities: [product-approvers], minimum: 1, rejectTo: [poc-intake] }
-    intent: intake
-  poc-impact-analysis:
-    label: Regression impact analysis
-    defaultTemplate: poc-workflow/impact-analysis.md
-    artifact:
-      path: artifacts/poc-impact-analysis/impact-analysis.md
-      kind: impact-analysis
-      minimumBytes: 600
-      validation: { requiredHeadings: [Compared revisions, Changed-code evidence, Regression footprint, Proposed scenarios, Risks and unknowns] }
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [change boundary, affected routes, test seams, risk, unknowns] }
-    writeScope: artifact-only
-    generation: { task: analyze }
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [poc-intake, poc-impact-analysis] }
-    intent: design
-  poc-ui-exploration:
-    label: Governed UI exploration
-    defaultTemplate: poc-workflow/ui-exploration.md
-    artifact:
-      path: artifacts/poc-ui-exploration/ui-exploration.md
-      kind: ui-exploration-evidence
-      minimumBytes: 700
-      validation: { requiredHeadings: [Authorized target, Observed journeys and states, Accessibility and locator evidence, Visual and runtime evidence, Coverage gaps] }
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [environment access, test data, observed behavior, accessibility, evidence gaps] }
-    writeScope: artifact-only
-    generation: { task: analyze }
-    mcp:
-      requiredServers: [playwright]
-      requireSmoke: true
-      evidence:
-        - { server: playwright, tool: browser_navigate, minimum: 1, outputRequired: false }
-        - { server: playwright, tool: browser_snapshot, minimum: 1, outputRequired: true }
-        - { server: playwright, tool: browser_take_screenshot, minimum: 1, outputRequired: true }
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [poc-intake, poc-impact-analysis, poc-ui-exploration] }
-    intent: design
-  poc-test-generation:
-    label: Playwright test generation
-    defaultTemplate: poc-workflow/test-generation.md
-    artifact:
-      path: artifacts/poc-test-generation/test-generation.md
-      kind: implementation-summary
-      minimumBytes: 600
-      validation: { requiredHeadings: [Repository-native design, Files changed, Scenario traceability, Locator and test-data strategy, Deviations and residual risk] }
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [framework conventions, fixtures, test data, approved deviations, implementation blockers] }
-    writeScope: source-and-artifact
-    sourceBoundary: test-automation
-    generation: { task: code }
-    approval: { authorities: [engineering-reviewers], minimum: 1, rejectTo: [poc-intake, poc-impact-analysis, poc-ui-exploration, poc-test-generation] }
-    qualityCommands:
-      - { id: git-diff-check, argv: [git, diff, --check], modelPolicy: never }
-    intent: code
-    because:
-      sourceBoundary: It writes Playwright tests only, so it may change test-automation files and nothing else.
-  poc-validation:
-    label: Playwright validation and bounded repair
-    defaultTemplate: poc-workflow/validation.md
-    artifact:
-      path: artifacts/poc-validation/validation.md
-      kind: test-evidence
-      minimumBytes: 800
-      validation: { requiredHeadings: [Validation scope, Commands and environment, Scenario results, Evidence inventory, Repair attempts, Final verdict] }
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [failure classification, environment, evidence, repair scope, residual risk] }
-    writeScope: source-and-artifact
-    sourceBoundary: test-automation
-    generation: { task: analyze }
-    mcp:
-      requiredServers: [playwright]
-      requireSmoke: true
-      evidence:
-        - { server: playwright, tool: browser_console_messages, minimum: 1, outputRequired: true }
-        - { server: playwright, tool: browser_network_requests, minimum: 1, outputRequired: true }
-        - { server: playwright, tool: browser_take_screenshot, minimum: 1, outputRequired: true }
-    repairBudget: { maxAttempts: 2, resetOnPhase: poc-intake }
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [poc-intake, poc-impact-analysis, poc-ui-exploration, poc-test-generation, poc-validation] }
-    qualityCommands:
-      - { id: git-diff-check, argv: [git, diff, --check], modelPolicy: never, timeoutMs: 60000 }
-      - { id: typescript-compile, argv: [npx, --no-install, tsc, --noEmit], modelPolicy: never, timeoutMs: 300000 }
-      - { id: playwright-tests, argv: [npx, --no-install, playwright, test, --reporter=json], modelPolicy: never, timeoutMs: 1200000 }
-    intent: test
-    repositoryTests: off
-    because:
-      writeScope: It repairs the Playwright tests it runs, so it may change source files and a person approves it.
-      sourceBoundary: Its repairs stay within the Playwright test-automation files.
-      repairBudget: Two repair rounds, then a person decides how to go on; a new intake starts the count again.
-      repositoryTests: It runs the TypeScript check and the Playwright suite named in its quality commands, not the repository's whole test suite.
-  poc-publication-review:
-    label: Publication and PR review
-    defaultTemplate: poc-workflow/publication-review.md
-    artifact:
-      path: artifacts/poc-publication-review/publication-review.md
-      kind: publication-review
-      minimumBytes: 700
-      validation: { requiredHeadings: [Publication boundary, Change and coverage summary, Validation evidence, Residual risk and rollback, Human decision] }
-    clarification: { mode: when-needed, maxQuestions: 3, topics: [publication target, evidence gaps, residual risk, rollback, reviewer decision] }
-    writeScope: artifact-only
-    generation: { task: summarize }
-    approval: { authorities: [quality-reviewers, engineering-reviewers], requiredAuthorities: [quality-reviewers], minimum: 1, rejectTo: [poc-intake, poc-impact-analysis, poc-ui-exploration, poc-test-generation, poc-validation, poc-publication-review] }
-    intent: release
-
-  # POC Lite is the first proof, not a second lifecycle engine. All four checkpoints use the
-  # ordinary phase machinery, deterministic artifacts, the repository's own executable tests,
-  # and one final human decision. It has no MCP, external tracker, model, or World Model dependency.
-  poc-lite-plan:
-    label: PLAN — bound the local change
-    defaultTemplate: poc-lite/plan.md
-    artifact:
-      path: artifacts/poc-lite-plan/plan.md
-      kind: delivery-plan
-      minimumBytes: 200
-      validation: { requiredHeadings: [Work item, Changed paths, Configured checks, Specification claims] }
-    generation: { requirement: required, producer: deterministic, task: reason }
-    writeScope: artifact-only
-    approval: none
-    intent: plan
-    because:
-      generation.producer: POC Lite uses no model, so SFlow writes this plan itself from the requested change.
-      approval.mode: Nobody approves the plan on its own; the person's finish decision at the end covers it.
-  poc-lite-act:
-    label: ACT — make the bounded change
-    defaultTemplate: poc-lite/act.md
-    artifact:
-      path: artifacts/poc-lite-act/implementation-summary.md
-      kind: implementation-summary
-      minimumBytes: 200
-      validation: { requiredHeadings: [Work item, Changed paths, Configured checks, Specification claims] }
-    generation: { requirement: required, producer: deterministic, task: code }
-    writeScope: source-and-artifact
-    approval: none
-    # Code-delivery publication adds the repository-native executable test command inferred from
-    # the changed module. This deterministic whitespace check is additive, not a substitute.
-    qualityCommands:
-      - { id: git-diff-check, argv: [git, diff, --check], modelPolicy: never }
-    intent: code
-    clarification:
-      mode: off
-      maxQuestions: 5
-    because:
-      generation.producer: POC Lite uses no model, so SFlow makes the bounded change itself.
-      approval.mode: Nobody approves the change on its own; the next step's checks and the person's finish decision cover it.
-  poc-lite-verify:
-    label: VERIFY — run repository checks
-    defaultTemplate: poc-lite/verify.md
-    artifact:
-      path: artifacts/poc-lite-verify/verification.md
-      kind: test-evidence
-      minimumBytes: 200
-      validation: { requiredHeadings: [Work item, Changed paths, Configured checks, Specification claims] }
-    generation: { requirement: required, producer: deterministic, task: analyze }
-    writeScope: artifact-only
-    approval: none
-    qualityCommands:
-      - { id: git-diff-check, argv: [git, diff, --check], modelPolicy: never }
-    intent: test
-    clarification:
-      mode: off
-      maxQuestions: 5
-    repositoryTests: off
-    because:
-      generation.producer: SFlow runs the configured checks itself and records what they found.
-      approval.mode: Nobody approves the results on their own; the person's finish decision covers them.
-      repositoryTests: The ACT step already ran the repository's test command for the changed module; this step runs the checks the plan names.
-  poc-lite-finalize:
-    label: FINALIZE — human finish decision
-    defaultTemplate: poc-lite/finalize.md
-    artifact:
-      path: artifacts/poc-lite-finalize/finalize.md
-      kind: publication-review
-      minimumBytes: 200
-      validation: { requiredHeadings: [Work item, Changed paths, Configured checks, Specification claims] }
-    generation: { requirement: required, producer: deterministic, task: summarize }
-    writeScope: artifact-only
-    approval: { authorities: [quality-reviewers], requiredAuthorities: [quality-reviewers], minimum: 1, rejectTo: [poc-lite-plan, poc-lite-act, poc-lite-verify, poc-lite-finalize] }
-    intent: release
-    clarification:
-      mode: off
-      maxQuestions: 5
-    because:
-      generation.producer: SFlow writes the finish summary itself; the person's finish decision is the approval.
+      clarification.mode: Verification runs tests and records evidence against approved criteria rather than opening new scope questions.
 
   # ---------------------------------------------------------------------------------------------
   # Spec-driven phases. Ordinary phases in every respect: they use the same generation, input,
@@ -1946,8 +808,10 @@ phases:
     approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [specification, planning, implementation, convergence, verification, release] }
     intent: review
     clarification:
-      mode: when-needed
+      mode: off
       maxQuestions: 5
+    because:
+      clarification.mode: Release compiles final evidence and conformance verdicts without asking new questions.
   convergence:
     label: Convergence
     defaultTemplate: spec-driven/convergence.md
@@ -1967,44 +831,6 @@ phases:
     because:
       generation.producer: SFlow builds the convergence report itself from the specification, the plan and the code.
       approval.automatic: Convergence folds into the code approval, so SFlow approves a clean spec-versus-code check itself; a gap goes back to the code step or to a person's decision.
-  implement:
-    label: Implement
-    defaultTemplate: quick-fix/implement.md
-    artifact: { path: artifacts/implement/implementation-summary.md, kind: implementation-summary, minimumBytes: 200 }
-    generation: { requirement: required, producer: deterministic, task: code }
-    writeScope: source-and-artifact
-    approval: none
-    qualityCommands: []
-    intent: code
-    clarification:
-      mode: off
-      maxQuestions: 5
-    because:
-      generation.producer: The quick fix's change is made by SFlow from the approved scope and plan; no agent drafts it.
-      approval.mode: Nobody approves the change on its own; the Verify step after it checks it, and the low-risk rule or a person approves that.
-  verify:
-    label: Verify
-    defaultTemplate: quick-fix/verify.md
-    artifact: { path: artifacts/verify/verification-summary.md, kind: test-evidence, minimumBytes: 200 }
-    generation: { requirement: required, producer: deterministic, task: analyze }
-    writeScope: source-and-artifact
-    approval: { mode: policy, policy: quick-fix-low-risk-v1, maximumChangedPaths: 5, authorities: [quality-reviewers], minimum: 1, rejectTo: [intake, implement, verify] }
-    # A policy waiver is impossible without at least one required check. Repositories
-    # should replace or extend this deterministic baseline with their own test command.
-    qualityCommands:
-      - id: git-diff-check
-        argv: [git, diff, --check]
-        modelPolicy: never
-    intent: test
-    clarification:
-      mode: off
-      maxQuestions: 5
-    repositoryTests: off
-    because:
-      writeScope: The quick fix keeps its check on the changed code, as shipped, so it may change source files.
-      generation.producer: SFlow runs the quick fix's checks itself and records what they found.
-      approval.mode: The low-risk rule approves a small change whose checks pass; anything else goes to a person.
-      repositoryTests: It runs the checks named in its quality commands, which a repository replaces or extends with its own test command.
   # The sample user-defined agent's one step; its agent's instructions are its folder's main file.
   careful-change:
     label: Careful change
@@ -2019,53 +845,6 @@ phases:
     clarification:
       mode: when-needed
       maxQuestions: 5
-  findings-intake:
-    label: Findings intake
-    defaultTemplate: findings-remediation/intake.md
-    artifact:
-      path: artifacts/findings-intake/findings-intake.md
-      kind: requirements
-      minimumBytes: 200
-    clarification:
-      mode: when-needed
-      maxQuestions: 3
-      topics:
-        - scope
-        - exceptions
-        - due dates
-    writeScope: artifact-only
-    approval:
-      authorities:
-        - engineering-reviewers
-      minimum: 1
-      rejectTo:
-        - findings-intake
-    intent: requirements
-    because:
-      clarification.mode: Each finding comes from the register with its details already written, so this step asks only when something is unclear.
-  remediation-plan:
-    label: Remediation plan
-    defaultTemplate: findings-remediation/remediation-plan.md
-    artifact:
-      path: artifacts/remediation-plan/remediation-plan.md
-      kind: implementation-spec
-      minimumBytes: 300
-    clarification:
-      mode: when-needed
-      maxQuestions: 3
-      topics:
-        - major upgrades
-        - compatibility
-        - rollback
-    writeScope: artifact-only
-    approval:
-      authorities:
-        - architecture-reviewers
-      minimum: 1
-      rejectTo:
-        - findings-intake
-        - remediation-plan
-    intent: plan
   test-run:
     label: Run the tests
     description: Runs the repository's own tests and records what they found.
@@ -2080,7 +859,7 @@ phases:
           - Results
           - Failures and follow-up
     clarification:
-      mode: when-needed
+      mode: off
       maxQuestions: 5
     writeScope: artifact-only
     approval:
@@ -2092,6 +871,8 @@ phases:
     qualityCommands: []
     repositoryTests: run
     intent: test
+    because:
+      clarification.mode: A test run executes existing checks and reports results without asking clarification questions.
 governance:
   requireAcceptanceCriteriaTags: true
   protectedPaths:
@@ -2106,3 +887,5 @@ governance:
     - plugin/agents
     - plugin/skills
     - .github/skills
+delivery:
+  defaultWorkflowProfile: spec-driven-standard
