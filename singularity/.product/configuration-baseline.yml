@@ -1,10 +1,10 @@
 format: singularity-flow-configuration-baseline/v2
 product:
   version: 0.9.0
-  revision: 501b8f07ae08e01c97e0841ac5a784d8c51832a4
+  revision: cd778a32ff37258a9a98b9e5e20e0c09b8b28388
 build:
-  commit: 501b8f07ae08e01c97e0841ac5a784d8c51832a4
-  builtAt: 2026-12-06T19:25:17.000Z
+  commit: cd778a32ff37258a9a98b9e5e20e0c09b8b28388
+  builtAt: 2026-12-08T09:21:59.000Z
   version: 0.9.0
 workflow:
   version: 4
@@ -3607,6 +3607,12 @@ workflow:
       artifactSet: spec-driven-planning
       clarification:
         mode: when-needed
+        maxQuestions: 5
+        topics:
+          - interfaces
+          - failure behavior
+          - migration
+          - tradeoffs
       writeScope: artifact-only
       approval:
         authorities:
@@ -3776,7 +3782,7 @@ assets:
   singularity/agent-mappings.yml:
     sha256: 1b39a4f4caa3242749889a291e2259a361c815712bd762abde3db3cbe9f8a688
   singularity/agents/architect.agent.md:
-    sha256: c47a150a2b7f0c34ba424c6fc65d649a6411f65873307fe2dc134e7a7aa659a0
+    sha256: 2e9255ca8967c44a022c5fd80b9c9c2756660aee58690e0f2e46ba645467cba0
   singularity/agents/careful-change.agent.md:
     sha256: 2c10baa768720e6eeed2d2ed34b00fed58d94959561a4b468b51221c113fd94c
   singularity/agents/demo-code-checker.agent.md:

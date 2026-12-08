@@ -1933,7 +1933,7 @@ phases:
     artifactSet: spec-driven-planning
     # Planning consumes the approved specification without a second mandatory interview. Material
     # intent changes return through governed amendment/rework rather than an ad-hoc response file.
-    clarification: {mode: when-needed}
+    clarification: {mode: when-needed, maxQuestions: 5, topics: [interfaces, failure behavior, migration, tradeoffs]}
     writeScope: artifact-only
     approval: { authorities: [architecture-reviewers], minimum: 1, rejectTo: [specification, planning] }
     intent: plan
