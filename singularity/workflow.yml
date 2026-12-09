@@ -887,4 +887,4 @@ delivery:
   defaultWorkflowProfile: spec-driven-standard
 story:
   storage: state-ref
-  documents: docs/stories
+  documents: state-ref
