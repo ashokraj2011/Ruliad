@@ -1,10 +1,10 @@
 format: singularity-flow-configuration-baseline/v2
 product:
   version: 0.9.0
-  revision: b7fb9a4238ea08e9bc61acd1c1fa17c03b5dc406
+  revision: 3a9c58c94909ec9b1ba721e33c7ff27751802927
 build:
-  commit: b7fb9a4238ea08e9bc61acd1c1fa17c03b5dc406
-  builtAt: 2026-12-09T17:13:27.000Z
+  commit: 3a9c58c94909ec9b1ba721e33c7ff27751802927
+  builtAt: 2026-12-09T18:09:16.000Z
   version: 0.9.0
 workflow:
   version: 4
@@ -373,8 +373,6 @@ workflow:
         - specification
         - planning
         - implementation
-        - convergence
-        - verification
         - release
       fastPath:
         specify:
@@ -383,12 +381,9 @@ workflow:
           milestone: planning-approved
         implement:
           milestone: implementation-published
-        converge:
-          milestone: convergence-advanced
         verify:
           milestone: release-approved
           phases:
-            - verification
             - release
       constitution:
         path: singularity/constitution.md
@@ -396,7 +391,6 @@ workflow:
       templateOverrides:
         specification: spec-driven/spec.md
         planning: spec-driven/plan.md
-        convergence: spec-driven/convergence.md
       phaseOverrides:
         specification:
           approval:
@@ -419,6 +413,7 @@ workflow:
               expansion: hash-bound-reference
               fallback: block
         implementation:
+          label: Build & review
           inputs:
             - phase: specification
               projection: approved-summary
@@ -448,89 +443,28 @@ workflow:
               - specification
               - planning
               - implementation
-        convergence:
-          inputs:
-            - phase: specification
-              projection: approved-summary
-              preserve:
-                - Actors
-                - User scenarios
-                - Failure and empty states
-                - Permissions
-                - Boundary conditions
-                - Requirements
-                - Non-functional requirements
-                - Assumptions
-                - Out of scope
-              maximumSummaryBytes: 32768
-              expansion: hash-bound-reference
-              fallback: block
-            - phase: planning
-              projection: approved-summary
-              preserve:
-                - Test strategy
-                - Risks and rollback
-              maximumSummaryBytes: 24576
-              expansion: hash-bound-reference
-              fallback: block
-            - phase: implementation
-              projection: approved-summary
-              preserve:
-                - Changed components and decisions
-                - Tests and operational notes
-              maximumSummaryBytes: 24576
-              expansion: hash-bound-reference
-              fallback: block
-        verification:
-          inputs:
-            - phase: specification
-              projection: approved-summary
-              preserve:
-                - Actors
-                - User scenarios
-                - Failure and empty states
-                - Permissions
-                - Boundary conditions
-                - Requirements
-                - Non-functional requirements
-                - Assumptions
-                - Out of scope
-              maximumSummaryBytes: 32768
-              expansion: hash-bound-reference
-              fallback: block
-            - phase: planning
-              projection: approved-summary
-              preserve:
-                - Test strategy
-                - Risks and rollback
-              maximumSummaryBytes: 24576
-              expansion: hash-bound-reference
-              fallback: block
-            - phase: implementation
-              projection: approved-summary
-              preserve:
-                - Changed components and decisions
-                - Tests and operational notes
-              maximumSummaryBytes: 24576
-              expansion: hash-bound-reference
-              fallback: block
-          writeScope: artifact-only
-          approval:
-            automatic: when-ready
-            rejectTo:
-              - specification
-              - planning
-              - implementation
-              - convergence
-              - verification
         release:
           inputs:
-            - phase: convergence
-            - phase: verification
+            - phase: specification
               projection: approved-summary
               preserve:
-                - Acceptance and specification results
-                - Negative, regression, security, and non-functional checks
+                - Actors
+                - User scenarios
+                - Failure and empty states
+                - Permissions
+                - Boundary conditions
+                - Requirements
+                - Non-functional requirements
+                - Assumptions
+                - Out of scope
+              maximumSummaryBytes: 32768
+              expansion: hash-bound-reference
+              fallback: block
+            - phase: planning
+              projection: approved-summary
+              preserve:
+                - Test strategy
+                - Risks and rollback
               maximumSummaryBytes: 24576
               expansion: hash-bound-reference
               fallback: block
@@ -538,6 +472,11 @@ workflow:
           testEvidenceFrom: implementation
           approval:
             automatic: when-ready
+            rejectTo:
+              - specification
+              - planning
+              - implementation
+              - release
     bugfix:
       label: Bug fix
       spec:
@@ -1250,12 +1189,12 @@ ownership:
       specification: framework
       planning: framework
       implementation: framework
-      convergence: framework
-      verification: framework
       release: framework
+      verification: framework
       intake: framework
       careful-change: framework
       test-run: framework
+      convergence: framework
     artifactSets:
       spec-driven-specification: framework
       spec-driven-planning: framework

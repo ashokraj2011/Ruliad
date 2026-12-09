@@ -641,7 +641,7 @@ workTypes:
       owners: { implementation: planning }
     # specification -> planning -> implementation -> convergence -> verification -> release
     # [SPK:REQ-031]
-    phases: [specification, planning, implementation, convergence, verification, release]
+    phases: [specification, planning, implementation, release]
     # The five verbs, and the milestone each one proves from workflow state [SPK:REQ-012..016].
     # A milestone is reached only when the state proves it — never because a command returned
     # successfully [SPK:CON-011].
@@ -649,11 +649,10 @@ workTypes:
       specify: { milestone: specification-approved }
       plan: { milestone: planning-approved }
       implement: { milestone: implementation-published }
-      converge: { milestone: convergence-advanced }
       # Verification owns the terminal release phase as well. Keeping release outside every verb
       # lets the five-verb rail report its final milestone while a Story still has governed work
       # remaining. The milestone is therefore reached only when both phases are complete.
-      verify: { milestone: release-approved, phases: [verification, release] }
+      verify: {milestone: release-approved, phases: [release]}
     # One constitution per approved configuration [SPK:REQ-090]. Shipped at `warn` rather than
     # `enforce` because `init` does not create one and the shipped examples must never become
     # active policy on installation [SPK:REQ-099] — so `enforce` out of the box would refuse every
@@ -666,7 +665,6 @@ workTypes:
     templateOverrides:
       specification: spec-driven/spec.md
       planning: spec-driven/plan.md
-      convergence: spec-driven/convergence.md
     # Conservative defaults [SPK:REQ-033]: phase-specific clarification, approved upstream inputs,
     # required publication, and human advancement out of convergence. Large upstream artifacts
     # are projected into approval-bound agent briefs. Exact wording remains available through the
@@ -681,25 +679,19 @@ workTypes:
           - { phase: specification, projection: approved-summary, preserve: [Actors, User scenarios, Failure and empty states, Permissions, Boundary conditions, Requirements, Non-functional requirements, Assumptions, Out of scope], maximumSummaryBytes: 32768, expansion: hash-bound-reference, fallback: block }
           - { phase: planning, projection: approved-summary, preserve: [Test strategy, Risks and rollback], maximumSummaryBytes: 24576, expansion: hash-bound-reference, fallback: block }
         approval: { rejectTo: [specification, planning, implementation] }
-      convergence:
-        inputs:
-          - { phase: specification, projection: approved-summary, preserve: [Actors, User scenarios, Failure and empty states, Permissions, Boundary conditions, Requirements, Non-functional requirements, Assumptions, Out of scope], maximumSummaryBytes: 32768, expansion: hash-bound-reference, fallback: block }
-          - { phase: planning, projection: approved-summary, preserve: [Test strategy, Risks and rollback], maximumSummaryBytes: 24576, expansion: hash-bound-reference, fallback: block }
-          - { phase: implementation, projection: approved-summary, preserve: [Changed components and decisions, Tests and operational notes], maximumSummaryBytes: 24576, expansion: hash-bound-reference, fallback: block }
-      verification:
-        inputs:
-          - { phase: specification, projection: approved-summary, preserve: [Actors, User scenarios, Failure and empty states, Permissions, Boundary conditions, Requirements, Non-functional requirements, Assumptions, Out of scope], maximumSummaryBytes: 32768, expansion: hash-bound-reference, fallback: block }
-          - { phase: planning, projection: approved-summary, preserve: [Test strategy, Risks and rollback], maximumSummaryBytes: 24576, expansion: hash-bound-reference, fallback: block }
-          - { phase: implementation, projection: approved-summary, preserve: [Changed components and decisions, Tests and operational notes], maximumSummaryBytes: 24576, expansion: hash-bound-reference, fallback: block }
-        approval: {rejectTo: [specification, planning, implementation, convergence, verification], automatic: when-ready}
-        writeScope: artifact-only
+        label: Build & review
       release:
         inputs:
-          - { phase: convergence }
-          - { phase: verification, projection: approved-summary, preserve: [Acceptance and specification results, "Negative, regression, security, and non-functional checks"], maximumSummaryBytes: 24576, expansion: hash-bound-reference, fallback: block }
+          - { phase: specification, projection: approved-summary, preserve: [Actors, User scenarios, Failure and empty states, Permissions, Boundary conditions, Requirements, Non-functional requirements, Assumptions, Out of scope], maximumSummaryBytes: 32768, expansion: hash-bound-reference, fallback: block }
+          - {phase: planning, projection: approved-summary, preserve: [Test strategy, "Risks and rollback"], maximumSummaryBytes: 24576, expansion: hash-bound-reference, fallback: block}
           - phase: implementation
         approval:
           automatic: when-ready
+          rejectTo:
+            - specification
+            - planning
+            - implementation
+            - release
         testEvidenceFrom: implementation
       specification:
         approval:
