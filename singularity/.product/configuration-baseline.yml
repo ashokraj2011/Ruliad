@@ -1,10 +1,10 @@
 format: singularity-flow-configuration-baseline/v2
 product:
   version: 0.9.0
-  revision: 78d1be9e6e86c6d47c7a8d5ca7c1e855d635892a
+  revision: b7fb9a4238ea08e9bc61acd1c1fa17c03b5dc406
 build:
-  commit: 78d1be9e6e86c6d47c7a8d5ca7c1e855d635892a
-  builtAt: 2026-12-09T10:13:52.000Z
+  commit: b7fb9a4238ea08e9bc61acd1c1fa17c03b5dc406
+  builtAt: 2026-12-09T17:13:27.000Z
   version: 0.9.0
 workflow:
   version: 4
@@ -109,6 +109,9 @@ workflow:
   git:
     remote: origin
     publish: required
+  story:
+    storage: state-ref
+    documents: docs/stories
   ledger:
     enabled: true
     branch: state
@@ -119,7 +122,7 @@ workflow:
     signing: off
     trustTier: T0
     maxRetries: 4
-    pinTransport: refs
+    pinTransport: branches
     retentionDays: 2555
   templatesRoot: singularity/templates
   noModel:

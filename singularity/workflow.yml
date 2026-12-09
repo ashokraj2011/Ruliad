@@ -134,7 +134,7 @@ ledger:
   behind: warn
   enforcement: shadow
   maxRetries: 4
-  pinTransport: refs
+  pinTransport: branches
   publication: warn
   retentionDays: 2555
   signing: off
@@ -893,3 +893,6 @@ governance:
     - .github/skills
 delivery:
   defaultWorkflowProfile: spec-driven-standard
+story:
+  storage: state-ref
+  documents: docs/stories
