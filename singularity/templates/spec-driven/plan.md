@@ -36,6 +36,19 @@ TODO: Explain how each authoritative clause will be proved. Add exactly one row 
 
 <!-- sflow:guidance Fulfillment: new, modified, existing (behaviour already at the listed paths), removed, test-only (tests are the whole delivery; Expected paths is -), document, configuration, or evidence (retained files under this Story's evidence/ directory). Do not put screenshots in Planned tests or product-source rows. An evidence AC needs a primary visual/inspection Verification contract; file presence is not a visual pass. Observable result states what is observed. Multi-code-step plans add Steps to allocate each row. -->
 
+## Correctness properties
+
+<!-- sflow:guidance One row for each public function this plan adds or changes, and for each requirement that must hold for every input. Use a Property | Validates | Kind | Input domain | Function | Invariant table: Validates is the fully qualified clause ID in backticks; Kind is `property` (then Input domain, Function and Invariant say what is checked on every input), `example: <reason>` (examples prove it and the reason says why that is enough) or `not-applicable: <reason>`. When no function or requirement needs one, write `None: <reason>` instead of the table. The code step asks for a property test for each changed public function no row covers. An example row, written on one line so SFlow never reads it as a row: P1, `WORK-1:REQ-001`, property, number x between -1000 and 1000, `MathUtil.cos`, cos(-x) equals cos(x) and the result stays between -1 and 1. -->
+
+## Independent check
+
+<!-- sflow:guidance
+The public function the independent check calls, so the Specification's rules run against the code outside its own tests. Name it in a fenced block tagged sflow-holdout holding one JSON object: target (node-test, pytest, junit5, go-test, cargo-test or swift-test), source (the product file that declares it) and function (`price` for node-test, `Class.method` for junit5, `package.Function` for go-test). When the Specification states no executable rule, write `None: <reason>` instead, and Ready for review says the independent check did not run. An example of the JSON, in a text block SFlow never runs:
+```text
+{"target": "junit5", "source": "src/main/java/demo/MathUtil.java", "function": "MathUtil.cos"}
+```
+-->
+
 ## Verification contracts
 
 <!-- sflow:guidance

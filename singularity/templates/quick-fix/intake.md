@@ -26,7 +26,7 @@ TODO: Describe the defect or small change and the intended fix in one or two sen
 
 ## Executable rules and public interface
 
-<!-- sflow:guidance Optional. Leave this section empty unless an outcome above is a rule a check can compute; empty, the fix has no independent check, and SFlow says so. To add one, start an entry with the criterion's ID in backticks (brackets would define it twice), then state its rule as a Specification does: indented For any: and Rule: lines, or a table of examples with quoted text cells. Then name the public function in a fenced block tagged sflow-holdout, in JSON, for example {"target":"node-test","source":"src/fee.mjs","function":"shippingFee"}; pytest and junit5 take the same fields as in a Plan. SFlow runs these rules against the fix before Ready for review, outside the working tree. -->
+<!-- sflow:guidance Optional. Leave this section empty, or write `None: <reason>`, unless an outcome above is a rule a check can compute; then the fix has no independent check, and SFlow says so. To add one, start an entry with the criterion's ID in backticks (brackets would define it twice), then state its rule as a Specification does: indented For any: and Rule: lines, or a table of examples with quoted text cells. Then name the public function in a fenced block tagged sflow-holdout, in JSON, for example {"target":"node-test","source":"src/fee.mjs","function":"shippingFee"}; pytest and junit5 take the same fields as in a Plan. SFlow runs these rules against the fix before Ready for review, outside the working tree. -->
 
 ## Out of scope
 

@@ -76,7 +76,7 @@ TODO: Say who may do each thing, and what someone without that authority sees in
 
 ## Boundary conditions
 
-<!-- sflow:guidance Limits, sizes, counts, timeouts, and what happens exactly at and beyond each one. -->
+<!-- sflow:guidance Limits, sizes, counts, timeouts, and what happens exactly at and beyond each one. For each typed input and output, say what happens at its special values: NaN and infinity for floating point, the minimum and maximum of an integer, an empty string, an invalid or far-off date. Where the request leaves one unspecified, write the platform's standard behaviour as an assumption with its own requirement under Assumptions, so a test checks it. -->
 
 TODO: State each limit, size, count or timeout, and what happens at and beyond it.
 
@@ -90,6 +90,17 @@ TODO: State each limit, size, count or timeout, and what happens at and beyond i
 <!-- sflow:guidance Acceptance criteria use the same stable, namespaced form: -->
 
 - <observable acceptance outcome>. *(S1)* [{{work.id}}:AC-001]
+
+## Executable rules
+
+<!-- sflow:guidance
+The rules a check can compute, which give this Story its independent check. For each requirement that must hold for every input, or that a table of examples pins down, write its rule directly under that requirement's own bullet above: indented `For any:` and `Rule:` lines, or a table of examples with quoted text cells. The plan then names the public function the check calls. Here, list the requirement IDs that carry a rule, in backticks. When none does, write `None: <reason>` here instead (for example `None: the change only renames a menu entry; there is nothing to compute`), and Ready for review says the independent check did not run. An example of a rule under its requirement, which SFlow never reads as one:
+```text
+- cos returns the cosine of an angle given in radians. (its requirement anchor)
+    For any: number x between -1000 and 1000
+    Rule: cos(-x) == cos(x)
+```
+-->
 
 ## Verification intent
 
@@ -117,7 +128,7 @@ TODO: State each non-functional requirement with its number and how it is measur
 
 ## Assumptions
 
-<!-- sflow:guidance What this specification takes as true without proving. An assumption that turns out false is a change request, not a defect — which is only true if it was written down. -->
+<!-- sflow:guidance What this specification takes as true without proving. An assumption that turns out false is a change request, not a defect — which is only true if it was written down. A special value the request leaves unspecified is written here as the platform's standard behaviour, with its own requirement anchor and a Verification intent row, so it gets a test: for example, that Java's Math.cos returns NaN for a NaN or infinite angle. -->
 
 TODO: List what this specification takes as true without proving, or write None.
 

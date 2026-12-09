@@ -79,7 +79,7 @@ TODO: State permissions or write Not applicable: <reason>.
 
 ## Boundary conditions
 
-<!-- sflow:guidance Limits, inputs, edge cases, and regression boundaries around the fix. -->
+<!-- sflow:guidance Limits, inputs, edge cases, and regression boundaries around the fix. For each typed input and output, say what happens at its special values: NaN and infinity for floating point, the minimum and maximum of an integer, an empty string, an invalid or far-off date. Where the report leaves one unspecified, write the platform's standard behaviour as an assumption with its own requirement under Assumptions, so a test checks it. -->
 
 TODO: State each relevant boundary condition.
 
@@ -90,6 +90,17 @@ TODO: State each relevant boundary condition.
 - <fix requirement>. *(S1)* [{{work.id}}:REQ-001]
 - <regression acceptance outcome>. *(S1)* [{{work.id}}:AC-001]
 - <edge-case / error-handling acceptance outcome>. *(S2)* [{{work.id}}:AC-002]
+
+## Executable rules
+
+<!-- sflow:guidance
+The rules a check can compute, which give this Story its independent check. For each requirement that must hold for every input, or that a table of examples pins down, write its rule directly under that requirement's own bullet above: indented `For any:` and `Rule:` lines, or a table of examples with quoted text cells. The plan then names the public function the check calls. Here, list the requirement IDs that carry a rule, in backticks. When none does, write `None: <reason>` here instead (for example `None: the change only renames a menu entry; there is nothing to compute`), and Ready for review says the independent check did not run. An example of a rule under its requirement, which SFlow never reads as one:
+```text
+- cos returns the cosine of an angle given in radians. (its requirement anchor)
+    For any: number x between -1000 and 1000
+    Rule: cos(-x) == cos(x)
+```
+-->
 
 ## Verification intent
 
@@ -109,7 +120,7 @@ TODO: State non-functional requirements or write None for this fix.
 
 ## Assumptions
 
-<!-- sflow:guidance What this bug fix specification assumes without proving yet. -->
+<!-- sflow:guidance What this bug fix specification assumes without proving yet. A special value the report leaves unspecified is written here as the platform's standard behaviour, with its own requirement anchor and a Verification intent row, so it gets a test: for example, that Java's Math.cos returns NaN for a NaN or infinite angle. -->
 
 TODO: List assumptions or write None.
 

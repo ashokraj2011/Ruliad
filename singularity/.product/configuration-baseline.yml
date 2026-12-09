@@ -1,10 +1,10 @@
 format: singularity-flow-configuration-baseline/v2
 product:
   version: 0.9.0
-  revision: 587a4e3f72ab46f99d3e27cf30cd614dffc71e3d
+  revision: 78d1be9e6e86c6d47c7a8d5ca7c1e855d635892a
 build:
-  commit: 587a4e3f72ab46f99d3e27cf30cd614dffc71e3d
-  builtAt: 2026-12-08T21:12:51.000Z
+  commit: 78d1be9e6e86c6d47c7a8d5ca7c1e855d635892a
+  builtAt: 2026-12-09T10:13:52.000Z
   version: 0.9.0
 workflow:
   version: 4
@@ -1088,7 +1088,7 @@ assets:
   singularity/prompts/copilot-planning.md:
     sha256: 4128acc6930949e4ba1e50e8b8c7c4f7beb23f4361c2e8428475b081712b77db
   singularity/templates/bugfix/spec.md:
-    sha256: cc23169e8329151ac9e8b16f8fe655399d8137a48fa37c1d74c27f43c7f5ab42
+    sha256: c770681644b7c540493b9ed3f8f88891ddf6c53329ce4b4a92fefd9c4eb206be
   singularity/templates/common/careful-change.md:
     sha256: e1e7055af5d4da3003e4471d4bd20757ad9afb3a5eec74a506320b79fb88e469
   singularity/templates/common/conformance.md:
@@ -1218,17 +1218,17 @@ assets:
   singularity/templates/quick-fix/implement.md:
     sha256: a252cd732cfb91a944f9c38b01c02710191291fccca5a190d9008ecff4f4459a
   singularity/templates/quick-fix/intake.md:
-    sha256: ea0d512d3e201d22d845595c5e2dea4f53feb4251f36a5739c82c69e9f359306
+    sha256: e88fd29f2b353a8ebab602e3dbe3a588733de50d46fafa9e068ed0c92901ffce
   singularity/templates/quick-fix/verify.md:
     sha256: f54cccabc38f645bcd987cb3096070f7ea18732c689bb8c1ee90d4222b966632
   singularity/templates/spec-driven/convergence.md:
     sha256: 5f9044e39e6364fd7028c64b311d14df2ac537bc1cf68f5665127c84212d554c
   singularity/templates/spec-driven/plan.md:
-    sha256: 8ac870c047c0155d5ca4ca7391a11acb7310b52aae746d66f40e1d77ecdb14ec
+    sha256: 16cc2e1ee25e715d3589399c31ae8c06871cd8b2fb2952412ceb156ce300def5
   singularity/templates/spec-driven/release.md:
     sha256: 8f7c0be1d576e781de1724a50bc906ad8f511807e665328e753bf40fd4e881a6
   singularity/templates/spec-driven/spec.md:
-    sha256: c3b2d1434d1d37fefc2ae168f849e9f801992433a7b81c7eb9f27b78c7f66d4e
+    sha256: c880e8e5563e3d4e9ca7a0effd903b4a7eacd87a75fd46b064a8d1b4fdb1cd7c
   singularity/templates/starter-packs/skp-team-notes/draft-input.json:
     sha256: fbc136911e7dfecf14be06091b6d759770fa72c133c39de74710511bfee57410
   singularity/templates/starter-packs/skp-team-notes/README.md:
