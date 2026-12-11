@@ -741,7 +741,7 @@ phases:
     artifact: { path: artifacts/verification/test-evidence.md, kind: test-evidence, minimumBytes: 300 }
     clarification: {mode: off, maxQuestions: 5}
     writeScope: artifact-only
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [implementation, verification] }
+    approval: {authorities: [quality-reviewers], minimum: 1, rejectTo: [implementation, verification], automatic: when-ready}
     qualityCommands: []
     # Submission also runs the repository's own tests (npm test, mvn test, go test, ...), found from
     # its build files, unless the step names its own test command. A failing run goes to the reviewer,
@@ -753,6 +753,7 @@ phases:
     because:
       testEvidenceFrom: It runs the repository's tests itself, reusing the code step's run on unchanged code, so a failing test goes back to the code step on its own (D1) instead of only reading the code step's results.
       clarification.mode: Verification runs tests and records evidence against approved criteria rather than opening new scope questions.
+      approval.automatic: Verification changes no code, so SFlow approves it when its reviewer says ready, every check passed and nothing is open; anything else goes to a person, and a team keeps a person with automatic off.
 
   # ---------------------------------------------------------------------------------------------
   # Spec-driven phases. Ordinary phases in every respect: they use the same generation, input,
@@ -801,13 +802,14 @@ phases:
     artifact: { path: artifacts/release/conformance.md, kind: conformance-report, minimumBytes: 300 }
     artifactSet: spec-driven-verification
     writeScope: artifact-only
-    approval: { authorities: [quality-reviewers], minimum: 1, rejectTo: [specification, planning, implementation, convergence, verification, release] }
+    approval: {authorities: [quality-reviewers], minimum: 1, rejectTo: [specification, planning, implementation, convergence, verification, release], automatic: when-ready}
     intent: review
     clarification:
       mode: off
       maxQuestions: 5
     because:
       clarification.mode: Release compiles final evidence and conformance verdicts without asking new questions.
+      approval.automatic: Release changes no code, so SFlow approves it when its reviewer says ready, every check passed and nothing is open; anything else goes to a person, and a team keeps a person with automatic off.
   convergence:
     label: Convergence
     defaultTemplate: spec-driven/convergence.md

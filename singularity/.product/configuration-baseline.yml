@@ -1,10 +1,10 @@
 format: singularity-flow-configuration-baseline/v2
 product:
   version: 0.9.0
-  revision: f5c7a12af95db6c62d7e47cf615fca7af97fd22a
+  revision: 54bcffbaef32d5b613ba207bb8e0f0408b1dbbdf
 build:
-  commit: f5c7a12af95db6c62d7e47cf615fca7af97fd22a
-  builtAt: 2026-12-09T23:51:49.000Z
+  commit: 54bcffbaef32d5b613ba207bb8e0f0408b1dbbdf
+  builtAt: 2026-12-11T11:39:26.000Z
   version: 0.9.0
 workflow:
   version: 4
@@ -902,6 +902,7 @@ workflow:
         maxQuestions: 5
       writeScope: artifact-only
       approval:
+        automatic: when-ready
         authorities:
           - quality-reviewers
         minimum: 1
@@ -912,6 +913,9 @@ workflow:
       repositoryTests: run
       testEvidenceFrom: false
       because:
+        approval.automatic: Verification changes no code, so SFlow approves it when its
+          reviewer says ready, every check passed and nothing is open; anything
+          else goes to a person, and a team keeps a person with automatic off.
         clarification.mode: Verification runs tests and records evidence against
           approved criteria rather than opening new scope questions.
         testEvidenceFrom: It runs the repository's tests itself, reusing the code step's
@@ -928,6 +932,7 @@ workflow:
       artifactSet: spec-driven-verification
       writeScope: artifact-only
       approval:
+        automatic: when-ready
         authorities:
           - quality-reviewers
         minimum: 1
@@ -942,6 +947,9 @@ workflow:
         mode: off
         maxQuestions: 5
       because:
+        approval.automatic: Release changes no code, so SFlow approves it when its
+          reviewer says ready, every check passed and nothing is open; anything
+          else goes to a person, and a team keeps a person with automatic off.
         clarification.mode: Release compiles final evidence and conformance verdicts
           without asking new questions.
     careful-change:
