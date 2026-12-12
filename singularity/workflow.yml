@@ -888,5 +888,4 @@ governance:
 delivery:
   defaultWorkflowProfile: spec-driven-standard
 story:
-  storage: state-ref
   documents: state-ref

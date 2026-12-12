@@ -1,10 +1,10 @@
 format: singularity-flow-configuration-baseline/v2
 product:
   version: 0.9.0
-  revision: 54bcffbaef32d5b613ba207bb8e0f0408b1dbbdf
+  revision: 0717b35b1ad02c8f3098e3d7062c90578c3b0ffe
 build:
-  commit: 54bcffbaef32d5b613ba207bb8e0f0408b1dbbdf
-  builtAt: 2026-12-11T11:39:26.000Z
+  commit: 0717b35b1ad02c8f3098e3d7062c90578c3b0ffe
+  builtAt: 2026-12-12T05:24:02.000Z
   version: 0.9.0
 workflow:
   version: 4
@@ -110,7 +110,6 @@ workflow:
     remote: origin
     publish: required
   story:
-    storage: state-ref
     documents: state-ref
   ledger:
     enabled: true
